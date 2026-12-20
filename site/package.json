@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/starlight": "0.43.2",
+    "@astrojs/starlight": "0.43.3",
     "astro": "7.4.13",
     "astro-og-canvas": "0.13.3",
     "beautiful-mermaid": "1.1.3"
