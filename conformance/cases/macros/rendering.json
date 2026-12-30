@@ -1,5 +1,5 @@
 {
-  "description": "Only character references, cast keys and the scene render IDs as names. Labels take priority and remain literal. Lists keep their order (Format 8.1, 8.3, 9).",
+  "description": "Only character references, cast keys and the scene render IDs as names. Labels take priority, even for no one, and remain literal. Lists keep their order (Format 8.1, 8.3, 9).",
   "story": {
     "kind": "story",
     "characters": [
@@ -142,6 +142,14 @@
             "description": "d"
           },
           {
+            "id": "holder",
+            "type": "character",
+            "description": "d",
+            "labels": {
+              "": "no one"
+            }
+          },
+          {
             "id": "trust",
             "type": "int",
             "description": "d",
@@ -219,8 +227,8 @@
     {
       "type": "macro",
       "at": "1",
-      "text": "{{state.suspect}} | {{state.leader}} | [{{state.nobody}}]",
-      "expect": "Bea | the captain | []"
+      "text": "{{state.suspect}} | {{state.leader}} | [{{state.nobody}}] | {{state.holder}}",
+      "expect": "Bea | the captain | [] | no one"
     },
     {
       "type": "macro",

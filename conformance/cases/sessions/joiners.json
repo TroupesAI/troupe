@@ -1,5 +1,5 @@
 {
-  "description": "A seat binds on first play or presence along a path. A quote cannot fill it. Recorded writes wait for their character. New players join before other arrivals, after the scenario cast (Format 6.1, 8.3, 8.6, 9, 11.2).",
+  "description": "A seat binds on first play or presence along a path. A quote cannot fill it. Recorded writes and names wait for their character. New players join before other arrivals, after the scenario cast (Format 6.1, 8.3, 8.6, 9, 11.2).",
   "story": {
     "kind": "story",
     "characters": [
@@ -52,6 +52,11 @@
             "type": "character",
             "description": "d",
             "initial": "guest"
+          },
+          {
+            "id": "rival",
+            "type": "character",
+            "description": "d"
           }
         ],
         "openings": [
@@ -119,7 +124,8 @@
             "you"
           ],
           "state.trust.guest": 60,
-          "characters.zed.nerve": 2
+          "characters.zed.nerve": 2,
+          "state.rival": "jo"
         }
       },
       {
@@ -268,8 +274,8 @@
     {
       "type": "macro",
       "at": "2",
-      "text": "{{state.target}}",
-      "expect": "guest"
+      "text": "{{state.target}} | {{state.rival}}",
+      "expect": "guest | jo"
     },
     {
       "type": "macro",

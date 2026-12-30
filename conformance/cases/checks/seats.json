@@ -1,5 +1,5 @@
 {
-  "description": "A story can name seats, including those of other scenarios, as speakers, audiences, cast keys and character values. Two scenarios may share a seat ID (Format 2.3, 6.1, 7.4, 8.3, 8.5).",
+  "description": "A story can name seats, including those of other scenarios and their default casts, as speakers, audiences, cast keys and character values. Two scenarios may share a seat ID (Format 2.3, 6.1, 7.4, 8.3, 8.5).",
   "story": {
     "kind": "story",
     "characters": [
@@ -30,7 +30,8 @@
             "knownBy": [
               "narrator",
               "boss",
-              "guest"
+              "guest",
+              "you"
             ]
           }
         ]
@@ -105,6 +106,9 @@
             "seat": "boss"
           }
         ]
+      },
+      {
+        "id": "u"
       }
     ]
   },

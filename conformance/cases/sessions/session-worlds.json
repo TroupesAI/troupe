@@ -1,5 +1,5 @@
 {
-  "description": "Session definitions replace whole characters and worlds. A replacement location can close a cycle across documents. The ancestor list stops before repeating a location (Format 6.4, 10.1, 11.6).",
+  "description": "Session definitions replace whole characters and worlds. A condition naming a lost variable is false. A replacement location can close a cycle across documents. The ancestor list stops before repeating a location (Format 6.4, 10.1, 11.6).",
   "story": {
     "kind": "story",
     "characters": [
@@ -59,7 +59,14 @@
     "scenarios": [
       {
         "id": "s",
-        "premise": "The bell reads [{{worlds.w.bell}}]."
+        "premise": "The bell reads [{{worlds.w.bell}}].",
+        "entries": [
+          {
+            "id": "no_bell",
+            "text": "no_bell",
+            "when": "!has(worlds.w.bell)"
+          }
+        ]
       }
     ]
   },

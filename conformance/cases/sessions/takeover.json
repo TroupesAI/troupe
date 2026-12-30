@@ -1,5 +1,5 @@
 {
-  "description": "Control can pass to a reserved role, then end. Neither change moves anyone into the room or removes an earlier cast member. The role stays vacant on the other branch (Format 6.1, 8.6, 11.2).",
+  "description": "Control can pass to a reserved role, then end. Neither change moves anyone into the room or removes an earlier cast member. The role stays vacant on the other branch and shows its ID (Format 6.1, 8.6, 11.2).",
   "story": {
     "kind": "story",
     "characters": [
@@ -167,6 +167,12 @@
         ]
       },
       "name": "recorded presence alone cannot claim a reserved role"
+    },
+    {
+      "type": "macro",
+      "at": "2b",
+      "text": "{{scene.present}}",
+      "expect": "bea"
     },
     {
       "type": "cel",

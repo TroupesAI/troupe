@@ -1,5 +1,5 @@
 {
-  "description": "Character and world text may read the scene and own variables. Unknown names stay literal. Missing cast members have no value (Format 8.2, 9).",
+  "description": "Character and world text may read the scene and own variables. Unknown names and the keys .char and .player stay literal. Missing cast members have no value (Format 8.2, 8.3, 9).",
   "story": {
     "kind": "story",
     "characters": [
@@ -156,8 +156,8 @@
       "type": "macro",
       "at": "1",
       "for": "ann",
-      "text": "{{state.trust[speaker]}} {{state.trust['ann']}} {{state.trust[ann]}}",
-      "expect": "{{state.trust[speaker]}} 70 {{state.trust[ann]}}"
+      "text": "{{state.trust[speaker]}} {{state.trust['ann']}} {{state.trust[ann]}} {{state.trust.char}} {{state.trust.player}}",
+      "expect": "{{state.trust[speaker]}} 70 {{state.trust[ann]}} {{state.trust.char}} {{state.trust.player}}"
     },
     {
       "type": "macro",
