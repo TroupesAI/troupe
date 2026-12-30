@@ -32,7 +32,7 @@ Entries gated on it give each phase its goals and direction:
 { "id": "goal_escape", "knownBy": ["elena"], "when": "state.phase == 'escape'", "text": "Elena will protect Kai at any cost." }
 ```
 
-`oneWay` keeps the phase moving forward through its `values`. A smaller beat written in plain words is a model-set one-way `bool`, as Format Appendix B.2 does with `kai_confessed`.
+`oneWay` tells the model to move only forward through `values`. A smaller beat written in plain words is a model-set one-way `bool`, as Format Appendix B.2 does with `kai_confessed`.
 
 ### Relationships
 
@@ -67,7 +67,7 @@ A one-way `enum` `chapter`, with entries gated on it, keeps a canon character fr
 
 ### Casts from several stories
 
-Copy the characters into a new story, credit their authors in `credits`, add a scenario with a cast, and rename clashing IDs. In a story, a renamed ID appears in:
+Copy the characters into a new story, credit their authors in `credits`, add a scenario with a cast, and rename clashing IDs. Before adding characters or worlds to an existing story, spell out any default casts or world lists you want to keep. In a story, a renamed ID appears in:
 
 - cast members, `knownBy`, speakers, example speakers, `scenario.worlds` and location `parent`;
 - `per` lists and the keys of `initial` objects;

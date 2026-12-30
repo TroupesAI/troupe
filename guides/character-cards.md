@@ -22,8 +22,8 @@ Each card becomes a story with one character and a scenario `main` that holds it
 | `source` | Links in `credits` |
 | `assets` icon / background | `avatar` / a location `image`; other assets in `ext` |
 | Lorebook entries | Character entries, or a world named after the book |
-| `keys`; `constant` or `@@activate`; `enabled: false` or `@@dont_activate` without `@@activate` | `keywords`; no keywords; `disabled`. An entry with no keys that is neither constant, vectorized nor marked `@@activate` never activates, so it is `disabled` too |
-| SillyTavern regex keys `/p/flags` | The same keyword, keeping only the flags `i`, `m` and `s`; a keyword with other forms (Format 14), such as a lookahead or a backreference, is rewritten or kept in `ext` |
+| `keys`; `constant` or `@@activate`; `enabled: false` or `@@dont_activate` without `@@activate` | Map keys to `keywords`. For `constant` or `@@activate`, omit both `keywords` and `retrievable`. Mark disabled entries `disabled`, as well as entries without keys that are neither constant, vectorized nor marked `@@activate` |
+| SillyTavern regex keys `/p/flags` | Keep only the flags `i`, `m` and `s`. Rewrite unsupported patterns (Format 14), such as a lookahead or a backreference, or keep them in `ext`. Disable the entry if dropping a condition would make it activate more often |
 | `case_sensitive`, `match_whole_words: false` | A regex keyword of the escaped key: `/key/` when case-sensitive, else `/key/i`, with `\b` before and after it for whole words, which suits keys in ASCII letters |
 | `secondary_keys` AND ANY / NOT ANY / AND ALL / NOT ALL, `@@additional_keys`, `@@exclude_keys` | `when` with `hit()`: `hit('a') \|\| hit('b')`, `!hit('a') && !hit('b')`, `hit('a') && hit('b')`, `!(hit('a') && hit('b'))` |
 | `insertion_order` | the entry's place in `entries` |
@@ -33,7 +33,7 @@ Each card becomes a story with one character and a scenario `main` that holds it
 | `scan_depth`, `@@scan_depth` | `scanDepth` |
 | `probability`, unless `useProbability` is `false` | `chance` = probability (0–100) |
 | `group`, `group_weight`, `group_override` | `group` (as an ID), `weight`, a higher `priority`; of several comma-separated groups, the first, with the others in `ext` |
-| `vectorized` | `retrievable`, with `title` from the entry's comment or first key |
+| `vectorized` unless constant or marked `@@activate` | `retrievable`, with `title` from the entry's name, comment or first key. Without a title, omit `retrievable` and disable the entry |
 | `sticky`, `cooldown`, `delay` (in messages) | `sticky`, `cooldown`, `when: "round >= N"`, each converted to rounds (about half the messages) |
 | `@@activate_only_after N`, `@@activate_only_every N` | `when: "round >= N"`, `when: "round % N == 0"` |
 | `@@is_greeting N` (0 is `first_mes`) | `when: "opening == 'greeting_<N+1>'"` |

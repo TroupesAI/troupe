@@ -85,16 +85,16 @@ An **entry** is any piece of text the model should read when its conditions hold
 
 When an entry is active:
 
-- **No `keywords`:** always on. Rules, secrets and goals are written this way.
+- **Without `keywords` or `retrievable`**, the entry is always on. Rules, secrets and goals are written this way.
 - **With `keywords`:** it activates when one of the words appears in the last 4 messages, speakers' names included. Keywords match whole words and ignore case, so `vault` doesn't match `vaulted`. A keyword written `/pattern/flags`, such as `/vaults?/i`, is a pattern for plurals and partial words; it ignores case only with the flag `i`.
 - **With `when`:** a condition must hold too, such as "only after the tenth bell" (chapter 6).
-- **With `retrievable` and a `title`:** the entry is retrieved on demand, when it becomes relevant. Large lorebooks use this.
+- **With `retrievable` and a `title`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
 
 Suppose the player has just written "Is the vault still where you drew it?":
 
 | Entry | Active? | Why |
 | --- | --- | --- |
-| `style` | yes | It has no keywords, so it is always on. |
+| `style` | yes | It needs neither a keyword nor retrieval. |
 | `survey` | yes | `vault` appears in the last 4 messages. |
 
 Four messages later, if nobody has said "vault" or "survey" again, `survey` is no longer active.
@@ -179,8 +179,8 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
 
 The weather entries show the timing and competition options:
 
-- **`group`:** at most one entry of a group is active. Neither weather entry has keywords, so both always qualify, and one is chosen by `weight`: rain is three times as likely as fog to come first.
-- **`sticky: 6`:** once chosen, the weather stays for 6 rounds. A **round** is one player message and the replies to it, so a story paces the same whether one character replies or several.
+- **`group`:** at most one entry of a group is active. Both weather entries qualify at the start. Rain has three times the `weight` of fog, so it is three times as likely to come first.
+- **`sticky: 6`:** once recorded, the weather stays for the rest of that round and the next 6 rounds. A **round** is one player message and the replies to it, so a story paces the same whether one character replies or several.
 - **`cooldown: 4`:** after that, it rests for 4 rounds, so fog gets a chance.
 - **`priority`** (0 to 100, default 50) is importance: when not everything fits, the lowest priority is left out first. The lantern's danger, at 80, outlasts ordinary lore.
 
@@ -261,7 +261,7 @@ A character can carry its own variables into any story. Kai declares `nerve`, an
 | Condition | True when |
 | --- | --- |
 | `state.bell >= 10` | the tenth bell or later has rung |
-| `scene.location == 'vault'` | the scene is in the vault (strings use single quotes) |
+| `scene.location == 'vault'` | the scene is in the vault |
 | `state.trust.kai >= 80 && hour >= 0 && hour < 6` | Kai trusts the player's character and it is before 6 a.m. where they are |
 | `opening == 'gates' && round == 0` | the session started at the manor gates and the player hasn't written yet |
 | `hit('glass') && !hit('guard')` | in an entry: "glass" was mentioned and "guard" wasn't |
@@ -292,7 +292,7 @@ A model sets it when it happens, and from then on it is a recorded fact. Entries
 ```
 
 - **`twelfth`** is direction: once the twelfth bell rings, it tells the model to end the heist.
-- **`chance`** is a percentage: while the crew is on the rooftops, the patrol comes up 30 times in 100, so it passes now and then.
+- While the crew is on the rooftops, **`chance`** gives the patrol a 30% chance to activate for each model message.
 - **`betrayed`** tells Elena how to react once Kai confesses. Keeping this entry with the heist lets other scenarios use Elena without declaring `kai_confessed`.
 
 The full story, with its secrets, variables and entries in place, is [Format Appendix B.2](../spec/format.md#b2-a-story-the-lantern-heist), also in [`examples/lantern-heist/story.json`](../examples/lantern-heist/story.json); its second opening, `caught`, is written out in place of `gates`.
@@ -309,7 +309,7 @@ flowchart TD
   O2["Opening: at the manor gates"]
 ```
 
-Every change is written into the message where it happened: which values changed and who changed them, and which entries activated. Branches never share state: time lost on one branch is still there to spend on the other. Because every change is recorded, a saved session reopens with the same history and state, without replaying anything. [Format Appendix B.3](../spec/format.md#b3-session) shows the rooftop opening and both replies as a file.
+Each message records what changed and who changed it. To recover the state at a message, start with the initial values and apply the changes along its path. Time lost on one branch is still there to spend on the other. [Format Appendix B.3](../spec/format.md#b3-session) shows the rooftop opening and both replies as a file.
 
 The player's character usually lives in the session, not the story, and so does anyone new who joins during the session. What players and models write is stored as written, so a `{{player}}` typed in a message stays as typed.
 

@@ -512,7 +512,7 @@ state.bell >= 10 && scene.location == 'vault'
 char == self && own.nerve >= 2
 'manor' in scene.within && round > 5
 'rope' in state.inventory || hit('rope')
-state.trust[char] >= 80 && hour < 6
+state.trust[char] >= 80 && hour >= 0 && hour < 6
 ```
 
 ### 10.2 Rules
@@ -940,7 +940,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 | --- | --- | --- |
 | Content and state; no rules engine | Events, triggers, computed and derived values, dice | Sessions record every change, so reading one never runs rules. When state changes is the app's, and models update state from its description. |
 | One `Entry` for lore, instructions, secrets, goals, notes and memories | A type for each | One shape, one thing to learn. |
-| No keywords means always on; `hit()` in conditions; `/…/` keywords | Flags, logic modes, match modes | Fewer fields, any boolean logic, simple matching rules. |
+| Always on by default, with keywords or retrieval to narrow activation; `hit()` in conditions; `/…/` keywords | Flags, logic modes, match modes | Fewer fields, any boolean logic, simple matching rules. |
 | An entry's `keywords` | `keys`, `triggers` | `key` already names state keys and keyed variables' keys, and SillyTavern's Triggers choose generation types. |
 | Owner-scoped variables, `own` | One shared namespace | Characters and worlds stay self-contained when combined. |
 | `player` and `{{player}}` for the player's character being answered | `user`, SillyTavern's name | It is a character, not an app's user. |

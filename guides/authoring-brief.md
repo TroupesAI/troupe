@@ -37,11 +37,11 @@ One page for people and for LLMs asked to write Troupe files. Give it to a model
 **Traps:**
 
 1. Everyone knows a character's entries unless `knownBy` is set. Put secrets in `knownBy` entries.
-2. CEL uses `&&`, `||` and `!`, never `and`, `or` or `not`, and strings inside it use single quotes: `"when": "state.phase == 'escape' && !hit('guard')"`. Look up a computed key with brackets: `state.trust[char]`.
+2. CEL uses `&&`, `||` and `!`, never `and`, `or` or `not`. Use single quotes in CEL to avoid escaping the quotation marks in JSON, as in `"when": "state.phase == 'escape' && !hit('guard')"`. Look up a computed key with brackets: `state.trust[char]`.
 3. State keys in `set` are written as they are read: `"state.bell"`, `"state.kai.nerve"`, never `"bell"` or `"own.nerve"`.
 4. Don't count on a value reaching the model by itself: show it in the text that needs it, such as an entry with `{{state.bell}}`.
 5. `speaker`, `knownBy`, cast `character` and `players` take character IDs, not names: `"speaker": "elena"`, not `"Elena Voss"`.
-6. `knownBy: ["narrator"]` is for the narrator alone; in `characters` mode, an explicit `knownBy` hides an entry from the narrator unless it lists `narrator`. Narrator-only clues belong to the scenario, because a character's entries only count while they are present.
+6. `knownBy: ["narrator"]` is for the narrator alone; in `characters` mode, an explicit `knownBy` hides an entry from the narrator unless it lists `narrator`. Put narrator-only clues in the scenario so they still apply when a character leaves.
 7. Characters, worlds and scenarios can't be called `char`, `player`, `narrator`, `session`, `state`, `scene`, `players` or `own`, a variable can't be called `scene` or `own`, and no variable key can be `char` or `player`; no ID can be a CEL word such as `var`, `loop`, `function` or `package`.
 8. Leave the player's character out unless the story defines it; then mark its cast member `player`.
 9. Don't write `null`, and don't write `""` or `[]` for a field without a value: leave it out.
