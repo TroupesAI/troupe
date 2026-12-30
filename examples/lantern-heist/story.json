@@ -28,8 +28,7 @@
         ]
       ],
       "entries": [
-        { "id": "master_key", "knownBy": ["elena"], "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." },
-        { "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." }
+        { "id": "master_key", "knownBy": ["elena"], "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
       ],
       "avatar": "elena.webp"
     },
@@ -115,6 +114,7 @@
         { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." },
         { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." },
         { "id": "key_known", "when": "state.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
+        { "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
         { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal if asked directly." }
       ],
       "openings": [
@@ -131,7 +131,7 @@
         {
           "id": "caught",
           "name": "Already caught",
-          "set": { "scene.location": "vault", "state.bell": 11 },
+          "set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 },
           "content": [
             { "text": "Water laps at your knees. The vault door has slammed shut behind you, and Kai is nowhere to be seen." },
             { "speaker": "elena", "text": "He was supposed to hold that door. *She doesn't look surprised.*" }

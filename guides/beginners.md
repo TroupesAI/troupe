@@ -240,7 +240,7 @@ The heist runs on a clock: the harbor bells. A **variable** holds state like thi
 - **`labels`** name the values for people.
 - **`spoiler`** marks the value and its changes as spoilers for the players.
 
-A value is written by the same name it is read by. An opening that starts late in the night sets `"set": { "scene.location": "vault", "state.bell": 11 }`, and a recorded change to Kai's trust is `"state.trust.kai": 60`.
+A value is written by the same name it is read by. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds the players' characters to that list. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
 
 To put a value in front of the characters, write it into an entry. You choose the wording, and who knows it:
 
@@ -287,15 +287,13 @@ A model sets it when it happens, and from then on it is a recorded fact. Entries
 { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." }
 ```
 
-And this to Elena's:
-
 ```json
 { "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." }
 ```
 
 - **`twelfth`** is direction: once the twelfth bell rings, it tells the model to end the heist.
 - **`chance`** is a percentage: while the crew is on the rooftops, the patrol comes up 30 times in 100, so it passes now and then.
-- **`betrayed`** changes how Elena plays from the moment Kai confesses.
+- **`betrayed`** tells Elena how to react once Kai confesses. Keeping this entry with the heist lets other scenarios use Elena without declaring `kai_confessed`.
 
 The full story, with its secrets, variables and entries in place, is [Format Appendix B.2](../spec/format.md#b2-a-story-the-lantern-heist), also in [`examples/lantern-heist/story.json`](../examples/lantern-heist/story.json); its second opening, `caught`, is written out in place of `gates`.
 

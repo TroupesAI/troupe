@@ -99,6 +99,10 @@
             "by": "opening",
             "set": {
               "scene.location": "vault",
+              "scene.present": [
+                "elena",
+                "mara"
+              ],
               "state.bell": 11
             }
           }
@@ -129,15 +133,14 @@
   "tests": [
     {
       "type": "state",
-      "name": "the second root starts in the vault at the eleventh bell, with the whole cast present",
+      "name": "the second root starts in the vault at the eleventh bell, with Kai offstage",
       "at": "c1",
       "expect": {
         "scene.location": "vault",
         "state.bell": 11,
         "scene.present": [
           "mara",
-          "elena",
-          "kai"
+          "elena"
         ],
         "state.approach": "quiet",
         "state.trust.kai": 40
