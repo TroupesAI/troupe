@@ -5,19 +5,19 @@
       "type": "parse",
       "name": "two entries with the same name",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIgAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEtRslIqLskvqlSqBQBQSwMEFAAAAAgAAAAhAPJNV2oiAAAAIAAAAAoAAABzdG9yeS5qc29uq1YqKcovLUhVslIy0DM0U9JRys7MS1GyUiouyS+qVKoFAFBLAQIUAxQAAAAIAAAAIQDyTVdqIgAAACAAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAAAAhAPJNV2oiAAAAIAAAAAoAAAAAAAAAAAAAAICBSgAAAHN0b3J5Lmpzb25QSwUGAAAAAAIAAgBwAAAAlAAAAAAA",
+      "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhABP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAACEAE/sFhSAAAAAgAAAACgAAAAAAAAAAAAAAgIFIAAAAc3RvcnkuanNvblBLBQYAAAAAAgACAHAAAACQAAAAAAA=",
       "expect": {
         "codes": [
           "UNREADABLE"
         ]
       },
-      "note": "Both are 0.16 stories, so reading either one, first or last, would add UNSUPPORTED_VERSION; neither entry is a document."
+      "note": "Both are 0.17 stories, so reading either one, first or last, would add UNSUPPORTED_VERSION; neither entry is a document."
     },
     {
       "type": "parse",
       "name": "a compression method other than store or deflate",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS12QkNGAIgAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlSqBQBQSwMELgAAAAwAAABLXYMW3IwlAAAAAQAAAAkAAABub3Rlcy50eHRCWmg5MUFZJlNZd0uwFAAAAACAAEAgACEYRoLuSKcKEg7pdgKAUEsBAhQDFAAAAAgAAABLXZCQ0YAiAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECLgMuAAAADAAAAEtdgxbcjCUAAAABAAAACQAAAAAAAAAAAAAAgIFKAAAAbm90ZXMudHh0UEsFBgAAAAACAAIAbwAAAJYAAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsDBC4AAAAMAAAAS12DFtyMJQAAAAEAAAAJAAAAbm90ZXMudHh0QlpoOTFBWSZTWXdLsBQAAAAAgABAIAAhGEaC7kinChIO6XYCgFBLAQIUAxQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAi4DLgAAAAwAAABLXYMW3IwlAAAAAQAAAAkAAAAAAAAAAAAAAICBSAAAAG5vdGVzLnR4dFBLBQYAAAAAAgACAG8AAACUAAAAAAA=",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -29,7 +29,7 @@
       "name": "a referenced file with a path segment over 255 bytes",
       "note": "The 256-byte name is outside the path grammar, so the file isn't part of the package, and the cover names no file of it.",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS11oTu9+NAAAACsBAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlTSUUrOL0stUrJSShzBQK8gL12pFgBQSwMEFAAAAAgAAABLXUngeqE8AAAARgAAAAABAABhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEucG5n6wzwc+flkuJiYGDg9fRwCQLSjCDMwQYk5UWPdIIlXBxDKuYkJwABkMvKwLj0m6sDkMXg6ernss4poQkAUEsBAhQDFAAAAAgAAABLXWhO7340AAAAKwEAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAAEtdSeB6oTwAAABGAAAAAAEAAAAAAAAAAAAAgIFcAAAAYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLnBuZ1BLBQYAAAAAAgACAGYBAAC2AQAAAAA=",
+      "base64": "UEsDBBQAAAAIAAAAS135sbr7MAAAACsBAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzk/LLUIiA/cQQDvYK8dKVaAFBLAwQUAAAACAAAAEtdSeB6oTwAAABGAAAAAAEAAGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5wbmfrDPBz5+WS4mJgYOD19HAJAtKMIMzBBiTlRY90giVcHEMq5iQnAAGQy8rAuPSbqwOQxeDp6ueyzimhCQBQSwECFAMUAAAACAAAAEtd+bG6+zAAAAArAQAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS11J4HqhPAAAAEYAAAAAAQAAAAAAAAAAAACAgVgAAABhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEucG5nUEsFBgAAAAACAAIAZgEAALIBAAAAAA==",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -41,7 +41,7 @@
       "name": "files outside sessions/ or without the session extension aren't sessions of the package",
       "note": "The stray files aren't valid JSON, so they would be UNREADABLE if they were sessions.",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS12QkNGAIgAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlSqBQBQSwMEFAAAAAgAAABLXWbLjMYKAAAACAAAABoAAABzdHJheS50cm91cGUtc2Vzc2lvbi5qc29ubMvLL1HIKs7PAwBQSwMEFAAAAAgAAABLXWbLjMYKAAAACAAAABIAAABzZXNzaW9ucy9ub3Rlcy50eHTLyy9RyCrOzwMAUEsBAhQDFAAAAAgAAABLXZCQ0YAiAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAAEtdZsuMxgoAAAAIAAAAGgAAAAAAAAAAAAAAgIFKAAAAc3RyYXkudHJvdXBlLXNlc3Npb24uanNvbmxQSwECFAMUAAAACAAAAEtdZsuMxgoAAAAIAAAAEgAAAAAAAAAAAAAAgIGMAAAAc2Vzc2lvbnMvbm90ZXMudHh0UEsFBgAAAAADAAMAwAAAAMYAAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAS11my4zGCgAAAAgAAAAaAAAAc3RyYXkudHJvdXBlLXNlc3Npb24uanNvbmzLyy9RyCrOzwMAUEsDBBQAAAAIAAAAS11my4zGCgAAAAgAAAASAAAAc2Vzc2lvbnMvbm90ZXMudHh0y8svUcgqzs8DAFBLAQIUAxQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAAABLXWbLjMYKAAAACAAAABoAAAAAAAAAAAAAAICBSAAAAHN0cmF5LnRyb3VwZS1zZXNzaW9uLmpzb25sUEsBAhQDFAAAAAgAAABLXWbLjMYKAAAACAAAABIAAAAAAAAAAAAAAICBigAAAHNlc3Npb25zL25vdGVzLnR4dFBLBQYAAAAAAwADAMAAAADEAAAAAAA=",
       "expect": {
         "codes": []
       }
@@ -50,7 +50,7 @@
       "type": "parse",
       "name": "a referenced file the package holds",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS13rtL/8OAAAADoAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlTSUUrOL0stUrJSyk1NyUzUB/P0CvLSlWoBUEsDBBQAAAAIAAAAS11J4HqhPAAAAEYAAAAPAAAAbWVkaWEvY292ZXIucG5n6wzwc+flkuJiYGDg9fRwCQLSjCDMwQYk5UWPdIIlXBxDKuYkJwABkMvKwLj0m6sDkMXg6ernss4poQkAUEsBAhQDFAAAAAgAAABLXeu0v/w4AAAAOgAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAAEtdSeB6oTwAAABGAAAADwAAAAAAAAAAAAAAgIFgAAAAbWVkaWEvY292ZXIucG5nUEsFBgAAAAACAAIAdQAAAMkAAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAS11N/MeCNQAAADoAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzk/LLUIiA/NzUlM1EfzNMryEtXqgUAUEsDBBQAAAAIAAAAS11J4HqhPAAAAEYAAAAPAAAAbWVkaWEvY292ZXIucG5n6wzwc+flkuJiYGDg9fRwCQLSjCDMwQYk5UWPdIIlXBxDKuYkJwABkMvKwLj0m6sDkMXg6ernss4poQkAUEsBAhQDFAAAAAgAAABLXU38x4I1AAAAOgAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAAEtdSeB6oTwAAABGAAAADwAAAAAAAAAAAAAAgIFdAAAAbWVkaWEvY292ZXIucG5nUEsFBgAAAAACAAIAdQAAAMYAAAAAAA==",
       "expect": {
         "codes": []
       }
@@ -59,7 +59,7 @@
       "type": "parse",
       "name": "a referenced file the package lacks",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS13rtL/8OAAAADoAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlTSUUrOL0stUrJSyk1NyUzUB/P0CvLSlWoBUEsBAhQDFAAAAAgAAABLXeu0v/w4AAAAOgAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAAYAAAAAAA",
+      "base64": "UEsDBBQAAAAIAAAAS11N/MeCNQAAADoAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzk/LLUIiA/NzUlM1EfzNMryEtXqgUAUEsBAhQDFAAAAAgAAABLXU38x4I1AAAAOgAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAAXQAAAAAA",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -71,7 +71,7 @@
       "name": "a file a session references, which the package lacks",
       "level": "session",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS117Aw1VOAAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlTSUSpOTs1LLMrML1ayiq5WygRLKdXG1gIAUEsDBBQAAAAIAAAAS10VblWFZQAAAHoAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmwdzLEKwyAUQNE9n3FnCc3QxV8JGcS+Bml9itohiP9ezHovnE4r6ZcFy2Pdnhg+QV9YqtQakmKoXtSVkGZkLJ0w/4bhXVLEkr/ukoLBJ22iDbt32nWjIbpTJlI8lujymvVkHGP5A1BLAQIUAxQAAAAIAAAAS117Aw1VOAAAADkAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAAABLXRVuVYVlAAAAegAAACMAAAAAAAAAAAAAAICBYAAAAHNlc3Npb25zL2ZpcnN0LnRyb3VwZS1zZXNzaW9uLmpzb25sUEsFBgAAAAACAAIAiQAAAAYBAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAS112GDmcNQAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtbC0AUEsDBBQAAAAIAAAAS10aRC2yhgAAAMgAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmw9jrEOwyAMRPd8hucINUsHfqXKgKgboQaMbDpEiH8vJlE23927kysUpl9GsPAwyxNm+Ib07kpQJFDqRlCZd3f0Wzwmx4EUgDbVM1x68mGKF4esJBawdRTQ7ORd0TUL1wiazCiYOvRab2uURa02g6dUTqBCOcaLIboNdYF9V9Flk9MGbW3TH1BLAQIUAxQAAAAIAAAAS112GDmcNQAAADkAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAAABLXRpELbKGAAAAyAAAACMAAAAAAAAAAAAAAICBXQAAAHNlc3Npb25zL2ZpcnN0LnRyb3VwZS1zZXNzaW9uLmpzb25sUEsFBgAAAAACAAIAiQAAACQBAAAAAA==",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -82,7 +82,7 @@
       "type": "parse",
       "name": "a file a session references, in the package",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS117Aw1VOAAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFXSUcrOzEtRslIqLskvqlTSUSpOTs1LLMrML1ayiq5WygRLKdXG1gIAUEsDBBQAAAAIAAAAS10VblWFZQAAAHoAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmwdzLEKwyAUQNE9n3FnCc3QxV8JGcS+Bml9itohiP9ezHovnE4r6ZcFy2Pdnhg+QV9YqtQakmKoXtSVkGZkLJ0w/4bhXVLEkr/ukoLBJ22iDbt32nWjIbpTJlI8lujymvVkHGP5A1BLAwQUAAAACAAAAEtdSeB6oTwAAABGAAAABwAAAG1hcC5wbmfrDPBz5+WS4mJgYOD19HAJAtKMIMzBBiTlRY90giVcHEMq5iQnAAGQy8rAuPSbqwOQxeDp6ueyzimhCQBQSwECFAMUAAAACAAAAEtdewMNVTgAAAA5AAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS10VblWFZQAAAHoAAAAjAAAAAAAAAAAAAACAgWAAAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubFBLAQIUAxQAAAAIAAAAS11J4HqhPAAAAEYAAAAHAAAAAAAAAAAAAACAgQYBAABtYXAucG5nUEsFBgAAAAADAAMAvgAAAGcBAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAS112GDmcNQAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtbC0AUEsDBBQAAAAIAAAAS10aRC2yhgAAAMgAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmw9jrEOwyAMRPd8hucINUsHfqXKgKgboQaMbDpEiH8vJlE23927kysUpl9GsPAwyxNm+Ib07kpQJFDqRlCZd3f0Wzwmx4EUgDbVM1x68mGKF4esJBawdRTQ7ORd0TUL1wiazCiYOvRab2uURa02g6dUTqBCOcaLIboNdYF9V9Flk9MGbW3TH1BLAwQUAAAACAAAAEtdSeB6oTwAAABGAAAABwAAAG1hcC5wbmfrDPBz5+WS4mJgYOD19HAJAtKMIMzBBiTlRY90giVcHEMq5iQnAAGQy8rAuPSbqwOQxeDp6ueyzimhCQBQSwECFAMUAAAACAAAAEtddhg5nDUAAAA5AAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS10aRC2yhgAAAMgAAAAjAAAAAAAAAAAAAACAgV0AAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubFBLAQIUAxQAAAAIAAAAS11J4HqhPAAAAEYAAAAHAAAAAAAAAAAAAACAgSQBAABtYXAucG5nUEsFBgAAAAADAAMAvgAAAIUBAAAAAA==",
       "expect": {
         "codes": []
       }
@@ -91,7 +91,7 @@
       "type": "parse",
       "name": "a package path in a story file",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"cover.webp\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"cover.webp\"}",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -102,7 +102,7 @@
       "type": "parse",
       "name": "an https URL in a story file",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"https://example.com/cover.webp\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"https://example.com/cover.webp\"}",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -113,7 +113,7 @@
       "type": "parse",
       "name": "a data: URI in a story file",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==\"}",
       "expect": {
         "codes": []
       }
@@ -122,7 +122,7 @@
       "type": "parse",
       "name": "a single padding character",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,+/8=\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,+/8=\"}",
       "expect": {
         "codes": []
       }
@@ -131,7 +131,7 @@
       "type": "parse",
       "name": "an incomplete base64 group",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,AA=\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,AA=\"}",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -142,7 +142,7 @@
       "type": "parse",
       "name": "padding before the end",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,AA=A\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,AA=A\"}",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -153,7 +153,7 @@
       "type": "parse",
       "name": "too much padding",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,A===\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/png;base64,A===\"}",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -164,7 +164,7 @@
       "type": "parse",
       "name": "a data: URI with an uppercase media type",
       "kind": "story",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"story\",\"cover\":\"data:image/PNG;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==\"}",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"cover\":\"data:image/PNG;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==\"}",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -175,7 +175,7 @@
       "type": "parse",
       "name": "a package path in a session file",
       "kind": "session",
-      "text": "{\"troupe\":\"0.15\",\"kind\":\"session\",\"scenario\":\"s\"}\n{\"id\":\"1\",\"from\":\"player\",\"content\":[{\"type\":\"image\",\"src\":\"map.png\"}]}\n",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"session\",\"id\":\"play\",\"scenario\":\"s\"}\n{\"id\":\"1\",\"from\":\"player\",\"set\":{\"scene.location\":\"\",\"scene.present\":[],\"scene.players\":[]},\"content\":[{\"type\":\"image\",\"src\":\"map.png\"}]}\n",
       "expect": {
         "codes": [
           "UNREADABLE"

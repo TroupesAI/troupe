@@ -1,6 +1,6 @@
 {
-  "description": "Keyword matching through hit() (Format 7.2, 10.1, 11.4, 11.5): whole words, so no letter, mark or number (Unicode L, M, N) right before or after a match; case compared by Unicode simple case folding; keywords in Han, Hiragana and the other listed scripts match anywhere; regex keywords, with every line break in the scanned text written as \\n; the speaker's name; knowledge, hidden messages and scanDepth decide what is scanned",
-  "note": "Each root is its own path, so each test scans one message unless it says otherwise. r4 writes café as e followed by U+0301. In r6, Ί (U+038A) folds to ί (U+03AF) and Σ and ς both fold to σ; ß and İ have no simple folding. r13 separates a and b with CRLF, and r14 with U+2028, so /^b/m matches in both; /a.b/s matches r13 only because its CRLF is one \\n. In r16 storm and lantern stand whole, but with a comma between them. r17 and r18 write K as the Kelvin sign (U+212A), three bytes in UTF-8, which folds to k, one byte.",
+  "description": "Keyword matching through hit() (Format 7.2, 10.1, 11.4, 11.5). Tests cover word boundaries, Unicode simple case folding, regexes, speaker names and who knows each part.",
+  "note": "Each child of r contributes its only text part. In r4 the accent is U+0301. In r6, Ί (U+038A) folds to ί (U+03AF) and Σ and ς both fold to σ. In r13 and r14, CRLF and U+2028 each become a single line feed. In r17 and r18, the Kelvin sign (U+212A) folds to k.",
   "story": {
     "kind": "story",
     "characters": [
@@ -19,7 +19,9 @@
       {
         "id": "s",
         "cast": [
-          {},
+          {
+            "seat": "p"
+          },
           {
             "character": "a"
           },
@@ -33,6 +35,7 @@
   "session": {
     "header": {
       "kind": "session",
+      "id": "play",
       "scenario": "s",
       "characters": [
         {
@@ -40,108 +43,130 @@
           "name": "Pat",
           "description": "Pat."
         }
-      ],
-      "players": [
-        "p"
       ]
     },
     "messages": [
       {
+        "id": "r",
+        "from": "system",
+        "set": {
+          "scene.location": "",
+          "scene.present": [
+            "p",
+            "a",
+            "b"
+          ],
+          "scene.players": [
+            "p"
+          ]
+        }
+      },
+      {
         "id": "r1",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "Kai's boat is late."
           }
         ]
       },
       {
         "id": "r2",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "Kaiden waves."
           }
         ]
       },
       {
         "id": "r3",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "KAI_ROOM is locked."
           }
         ]
       },
       {
         "id": "r4",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "café au lait"
           }
         ]
       },
       {
         "id": "r5",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "女王様がいる"
           }
         ]
       },
       {
         "id": "r6",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "ΣΊΣΥΦΟΣ pushes the stone."
           }
         ]
       },
       {
         "id": "r7",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "Down the STRASSE."
           }
         ]
       },
       {
         "id": "r8",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "İstanbul at dawn."
           }
         ]
       },
       {
         "id": "r9",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "Dragons sleep below."
           }
         ]
       },
       {
         "id": "r10",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "I whisper the vault code.",
             "knownBy": [
               "a"
@@ -151,159 +176,79 @@
       },
       {
         "id": "r11",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "hidden": true,
         "content": [
           {
-            "speaker": "p",
             "text": "I hide the rope."
           }
         ]
       },
       {
-        "id": "r12",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Where is the lantern?"
-          }
-        ]
-      },
-      {
         "id": "r13",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "a\r\nb"
           }
         ]
       },
       {
         "id": "r14",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "a\u2028b"
           }
         ]
       },
       {
         "id": "r15",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "A brainstorm lantern, then the storm lantern."
           }
         ]
       },
       {
         "id": "r16",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "After the storm, lantern oil fills a brainstorm lantern."
           }
         ]
       },
       {
         "id": "r17",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "\u212A-9 barks."
           }
         ]
       },
       {
         "id": "r18",
+        "parent": "r",
         "from": "player",
+        "char": "p",
         "content": [
           {
-            "speaker": "p",
             "text": "Two \u212A-9s bark."
-          }
-        ]
-      },
-      {
-        "id": "c1",
-        "parent": "r12",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Hello?"
-          }
-        ]
-      },
-      {
-        "id": "c2",
-        "parent": "c1",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Anyone?"
-          }
-        ]
-      },
-      {
-        "id": "c3",
-        "parent": "c2",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Still nothing."
-          }
-        ]
-      },
-      {
-        "id": "c4",
-        "parent": "c3",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "I give up."
-          }
-        ]
-      },
-      {
-        "id": "h1",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "The beacon is lit."
-          }
-        ]
-      },
-      {
-        "id": "h2",
-        "parent": "h1",
-        "from": "player",
-        "hidden": true,
-        "content": [
-          {
-            "speaker": "p",
-            "text": "I hide."
-          }
-        ]
-      },
-      {
-        "id": "h3",
-        "parent": "h2",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Now what?"
           }
         ]
       }
@@ -476,10 +421,10 @@
     },
     {
       "type": "cel",
-      "name": "nor for the narrator, whom its knownBy leaves out",
+      "name": "the narrator knows the whisper",
       "at": "r10",
       "expr": "hit('vault')",
-      "expect": false
+      "expect": true
     },
     {
       "type": "cel",
@@ -490,37 +435,8 @@
     },
     {
       "type": "cel",
-      "name": "four messages are scanned by default",
-      "at": "c3",
-      "expr": "hit('lantern')",
-      "expect": true
-    },
-    {
-      "type": "cel",
-      "name": "and no more",
-      "at": "c4",
-      "expr": "hit('lantern')",
-      "expect": false
-    },
-    {
-      "type": "cel",
-      "name": "scanDepth limits the messages scanned",
-      "at": "c2",
-      "expr": "hit('lantern')",
-      "expect": false,
-      "scanDepth": 2
-    },
-    {
-      "type": "cel",
-      "name": "hidden messages don't count toward scanDepth",
-      "at": "h3",
-      "expr": "hit('beacon')",
-      "scanDepth": 2,
-      "expect": true
-    },
-    {
-      "type": "cel",
-      "name": "without at nothing is scanned",
+      "name": "no content at the root",
+      "at": "r",
       "expr": "hit('Kai')",
       "expect": false
     },

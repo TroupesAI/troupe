@@ -6,7 +6,7 @@
 //   - every conformance case is named <area>/<topic>.json, matches conformance/case.schema.json, and the files it names exist,
 //     its check and parse tests list codes sorted and distinct, and its check tests and its parse tests given as text
 //     expect SCHEMA exactly when the schemas reject their input;
-//   - cases with state, macro, cel or knows tests have inputs that pass the schemas, unknown properties included, and a
+//   - cases with behavioral tests have inputs that pass the schemas, unknown properties included, and a
 //     check test that expects no codes, so a runner confirms the inputs conform;
 //   - relative Markdown links and #anchors resolve, and every "Format 7.2" in the documents, cases, schemas, scripts and
 //     site/src, and every "section 7.2" in the spec, names a section.
@@ -137,10 +137,9 @@ const interfaces: Record<string, ReturnType<typeof schemaOf>> = {
   Opening: schemaOf("story.schema.json", "$defs", "opening"),
   Entry: schemaOf("story.schema.json", "$defs", "entry"),
   Variable: schemaOf("story.schema.json", "$defs", "variable"),
-  Boundaries: schemaOf("story.schema.json", "$defs", "boundaries"),
+  StoryRef: schemaOf("session-header.schema.json", "$defs", "storyRef"),
   SessionHeader: schemaOf("session-header.schema.json"),
   Message: schemaOf("message.schema.json"),
-  Change: schemaOf("message.schema.json", "$defs", "change"),
 };
 for (const [name, schema] of Object.entries(interfaces)) {
   const body = format.match(new RegExp(`^interface ${name} \\{\n([\\s\\S]*?)\n\\}`, "m"))?.[1];
@@ -220,22 +219,24 @@ function schemaCodes(path: string, c: Record<string, any>) {
   const session = c.sessionFile ? lines(read(join(dirname(path), c.sessionFile))) : c.session && [withVersion(c.session.header), ...c.session.messages];
   const sessionFails = (lines: unknown[]) =>
     schemaFails("session-header.schema.json", lines[0]) || lines.slice(1).some((m) => schemaFails("message.schema.json", m));
-  // state, macro, cel and knows tests need conforming inputs (conformance/README.md section 2)
-  if ((c.tests as Record<string, any>[]).some((t) => ["state", "macro", "cel", "knows"].includes(t.type))) {
+  // behavioral tests need conforming inputs (conformance/README.md section 2)
+  if ((c.tests as Record<string, any>[]).some((t) => !["check", "parse"].includes(t.type))) {
     const invalid = (name: string, value: unknown) => !validator(name)(value);
     if (c.sessionFile && session === undefined) fail(`${path}: ${c.sessionFile} has unreadable lines`);
     if (
       invalid("story.schema.json", story) ||
       (session && (invalid("session-header.schema.json", session[0]) || session.slice(1).some((m) => invalid("message.schema.json", m))))
     )
-      fail(`${path}: state, macro, cel and knows tests need inputs that pass the schemas, unknown properties included`);
+      fail(`${path}: behavioral tests need inputs that pass the schemas, unknown properties included`);
     const checks = (c.tests as Record<string, any>[]).filter((t) => t.type === "check");
-    if (!checks.length) fail(`${path}: state, macro, cel and knows tests need a check test that expects no codes`);
+    if (!checks.length) fail(`${path}: behavioral tests need a check test that expects no codes`);
     for (const t of checks)
-      if (t.expect.codes.length) fail(`${path}: a check expects ${t.expect.codes.join(", ")}, so its state, macro, cel and knows tests have invalid inputs`);
+      if (t.expect.codes.length) fail(`${path}: a check expects ${t.expect.codes.join(", ")}, so its behavioral tests have invalid inputs`);
   }
   (c.tests as Record<string, any>[]).forEach((t, i) => {
     const where = `${path}: test ${i + 1}${t.name ? ` (${t.name})` : ""}`;
+    if (t.type === "root")
+      validate("message.schema.json", { id: "root", from: "system", opening: t.opening, ...t.expect }, where);
     const codes: string[] | undefined = t.expect?.codes;
     if (codes && codes.some((code, j) => j > 0 && codes[j - 1] >= code)) fail(`${where}: codes aren't sorted and distinct`);
     let fails: boolean | undefined;

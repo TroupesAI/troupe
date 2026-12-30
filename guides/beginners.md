@@ -24,7 +24,7 @@ A model has no memory of its own. Each time it replies, it reads what it needs: 
 
 So a roleplay file mostly says what the model should read, and when. A Troupe file declares it; how each app puts it in front of a model is up to the app.
 
-Most shared characters today are Character Card V2 or V3 files. A card describes one character, its greetings and a lorebook of facts with keywords. That works for a single companion, but people now use cards for much more. Cards for several characters have to pretend to be one, stats and inventories are faked with text tricks, and when several characters share a scene, each sees every secret. Troupe is designed to fix each of these, and the chapters below show how.
+A Character Card V2 or V3 file describes one character, its greetings and a lorebook of facts with keywords. Troupe can bring a whole cast together, keep track of who knows each secret and record what changes in play.
 
 ## 2. A first story
 
@@ -32,7 +32,7 @@ This is a complete Troupe file. It holds one character and one way to start play
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [
     { "id": "elena", "name": "Elena Voss", "description": "A meticulous thief and mapmaker. Calm, exacting, dry humor." }
@@ -50,11 +50,11 @@ This is a complete Troupe file. It holds one character and one way to start play
 
 - **`troupe`** is the version of the format, and **`kind`** says the file is a **story**: the document an author publishes, holding characters, worlds and scenarios.
 - **`id`** is the short name other parts of the file use for Elena. IDs start with a lowercase letter and use only `a–z`, `0–9` and `_`.
-- **`description`** is what the model reads to play her: looks, personality, background, how she talks. Headings such as `## Personality` are fine.
+- **`description`** says what others know about her, such as looks, personality and background. Save secrets for entries (chapter 5).
 - A **scenario** is what people play. Each of its **openings** is a first message. Give a scenario several, and each is an alternative start.
-- **`content`** is a list of parts. A part with a `speaker` is that character's line; a part without one is narration. Put actions in italics, in the speaker's own part: `"*She doesn't look up.* You're late."`
+- **`content`** is a list of parts. In an opening, a part with a character's ID as `speaker` is that character's line. A part without a speaker is narration. Put actions in italics in the speaker's own part, as in `"*She doesn't look up.* You're late."`
 
-The scenario has no cast, so it gets the default: one seat for a **player**, a person playing, plus every character in the story. The player brings their own character to that seat, called a persona in most apps. In this guide, that character is Mara, a retired smuggler.
+The default cast is one **seat** named `you` for a **player**, a person playing, plus every story character. A player brings their own character to the seat. In this guide, that's Mara, a retired smuggler.
 
 Text can name people with **macros**. `{{player}}` is the player's character and `{{char}}` the character the text belongs to, so an opening can say `"You're late, {{player}}."` and work for every player.
 
@@ -64,7 +64,7 @@ An **entry** is any piece of text the model should read when its conditions hold
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [
     {
@@ -83,25 +83,25 @@ An **entry** is any piece of text the model should read when its conditions hold
 }
 ```
 
-When an entry is active:
+An entry can be active only for someone who knows it (chapter 5).
 
-- **Without `keywords` or `retrievable`**, the entry is always on. Rules, secrets and goals are written this way.
-- **With `keywords`:** it activates when one of the words appears in the last 4 messages, speakers' names included. Keywords match whole words and ignore case, so `vault` doesn't match `vaulted`. A keyword written `/pattern/flags`, such as `/vaults?/i`, is a pattern for plurals and partial words; it ignores case only with the flag `i`.
-- **With `when`:** a condition must hold too, such as "only after the tenth bell" (chapter 6).
+- **Without `keywords` or `retrievable`**, the entry needs no trigger. Rules, secrets and goals are often written this way.
+- **With `keywords`**, it activates on a match in the current or previous round. The first player message with content starts **round** 1. If Mara sends three messages before Elena replies, that's one round. When Mara writes again after the reply, another starts. State edits alone never start a round.
+- **With `when`**, a condition must hold too, such as "only after the tenth bell" (chapter 6).
 - **With `retrievable`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
 
-Suppose the player has just written "Is the vault still where you drew it?":
+Keywords scan up to the last 20 messages with content in those rounds, skipping hidden messages. Only text the recipient knows counts, including the speaker's name. Keywords match whole words and ignore case, so `vault` doesn't match `vaulted`. A pattern such as `/vaults?/i` matches both "vault" and "vaults" anywhere in the text.
+
+Suppose Mara has just asked "Is the vault still where you drew it?" and Elena is about to answer.
 
 | Entry | Active? | Why |
 | --- | --- | --- |
 | `style` | yes | It needs neither a keyword nor retrieval. |
-| `survey` | yes | `vault` appears in the last 4 messages. |
+| `survey` | yes | Mara said "vault" this round. |
 
-Four messages later, if nobody has said "vault" or "survey" again, `survey` is no longer active.
+Two rounds later, if nobody has said "vault" or "survey" again, `survey` is no longer active.
 
-**`position`** says where an entry goes: `"system"` among standing direction, such as tone and rules, or `"context"` (the default) among what the model needs to know. **`depth`** instead places an entry inside the conversation, that many messages from its end.
-
-A character's entries count only while the character is in the scene, or while a message is being written for them. Elena's lore leaves with her.
+**`position`** puts an entry among standing directions (`"system"`) or background information (`"context"`, the default). **`depth`** instead places an entry inside the conversation, that many messages from its end.
 
 ## 4. A world and a second character
 
@@ -109,7 +109,7 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "name": "The Lantern Heist",
   "characters": [
@@ -137,9 +137,7 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
         { "id": "vault", "name": "Lantern vault", "description": "A half-flooded cellar.", "parent": "manor" }
       ],
       "entries": [
-        { "id": "storm_lantern", "keywords": ["lantern"], "priority": 80, "text": "The lantern holds a captured storm. If its glass cracks, the harbor floods within the hour." },
-        { "id": "weather_rain", "group": "weather", "weight": 3, "sticky": 6, "cooldown": 4, "text": "Rain keeps falling, slicking every roof and muffling footsteps." },
-        { "id": "weather_fog", "group": "weather", "sticky": 6, "cooldown": 4, "text": "Fog rolls in from the harbor; nobody can see past ten paces." }
+        { "id": "storm_lantern", "keywords": ["lantern"], "priority": 80, "text": "The lantern holds a captured storm. If its glass cracks, the harbor floods within the hour." }
       ]
     }
   ],
@@ -149,7 +147,7 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
       "premise": "Port Veyra, the night of the Tide Festival. {{player}} has hired two thieves to steal the Duke's storm lantern before the harbor bells ring twelve.",
       "briefing": "You are the crew's boss. Elena plans; Kai improvises.",
       "cast": [
-        { "notes": "The crew's boss, who hired them both." },
+        { "seat": "boss", "notes": "The crew's boss, who hired them both." },
         { "character": "elena" },
         { "character": "kai", "notes": "Tonight Kai is jumpy and keeps glancing toward the harbor." }
       ],
@@ -171,38 +169,34 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
 }
 ```
 
-- **The cast** lists who takes part. `{}` is a **seat** for a person; `notes` add context for this scenario only. A cast with two seats has room for two players.
+- **The cast** lists who takes part. Here Mara takes the seat `boss`, so `boss` is her ID in the session. The story can use that ID before it knows her name. The cast's `notes` say what everyone knows about each role in this scenario.
 - **`premise`** is the situation. **`briefing`** is for the players, not the model.
 - **`set`** in an opening gives starting values, here the location. The location is state: text can name it, and conditions can test it (chapter 6).
-- **An opening without `content`**, like `gates`, lets the model write the first message. A list of these works as a menu of starting points.
+- **An opening without `content`**, like `gates`, records the initial scene without any text or images. The model can then write the first lines. A list of these works as a menu of starting points.
 - **Presence.** Who is present is state too. Cast members start present unless marked `spoiler`. An opening can set `scene.present` to bring a spoiler onstage or leave others offstage.
-
-The weather entries show the timing and competition options:
-
-- **`group`:** at most one entry of a group is active. Both weather entries qualify at the start. Rain has three times the `weight` of fog, so it is three times as likely to come first.
-- **`sticky: 6`:** once recorded, the weather stays for the rest of that round and the next 6 rounds. A **round** is one player message and the replies to it, so a story paces the same whether one character replies or several.
-- **`cooldown: 4`:** after that, it rests for 4 rounds, so fog gets a chance.
-- **`priority`** (0 to 100, default 50) is importance: when not everything fits, the lowest priority is left out first. The lantern's danger, at 80, outlasts ordinary lore.
+- **`priority`** (0 to 100, default 50) tells an app which entries matter most when space runs short. The lantern's danger, at 80, takes precedence over ordinary lore.
 
 ## 5. Secrets
 
-Roleplay depends on people not knowing things. Elena still has the surveyor's master key to the vault and hasn't told anyone. Kai has taken the Duke's money to lead the crew into a trap. Each secret is an entry with **`knownBy`**:
+Elena still has the surveyor's master key. Kai has taken the Duke's money to lead the crew into a trap. Put each secret in its character's `entries`.
 
 ```json
-{ "id": "master_key", "knownBy": ["elena"], "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
+{ "id": "master_key", "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
 ```
 
 ```json
-{ "id": "deal", "knownBy": ["kai"], "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." }
+{ "id": "deal", "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." }
 ```
 
-The first goes in Elena's `entries`, the second in Kai's. Without `knownBy`, everyone knows a character's entries, so a secret always needs it. An instruction for one character's messages works the same way: Kai's way of talking is an entry known only by Kai.
+By default, only Elena and the narrator know her entries, examples and variables. Everyone knows her `description` and its shorter version, her `summary`. Everyone also knows world and scenario entries by default.
+
+**`knownBy`** changes who knows an entry. A list like `["elena", "boss"]` names all the characters who know it, so include the owner if they know it too. Use `"everyone"` to share a character's entry with the cast. Kai's old gang can still come up after he leaves the room.
 
 ```json
-{ "id": "voice", "knownBy": ["kai"], "depth": 4, "text": "{{char}} calls people 'boss' and talks in quick, joking bursts." }
+{ "id": "gang", "knownBy": "everyone", "keywords": ["Red Hand"], "text": "Kai used to work for the Red Hand." }
 ```
 
-By default, the scenario's `mode` is `characters`: each character's messages are written for that character alone, from what it knows. The conversation follows the **witness rule**: a line is known by its speaker and by everyone present when it is said. A character who has left the scene doesn't hear what is said next. A part of a message can also carry `knownBy`, for a whisper or a private thought:
+In the default `characters` mode, each character answers from what they know. For a visible message, the **witness rule** gives each line to its speaker, the narrator and everyone present at the end of the message. A part's `knownBy` replaces the witnesses. The speaker and narrator still know the line.
 
 | Line in the scene | Elena knows it | Kai knows it |
 | --- | --- | --- |
@@ -210,7 +204,9 @@ By default, the scenario's `mode` is `characters`: each character's messages are
 | Kai, thinking: *If the Duke's men are early, this ends badly.* (`knownBy: ["kai"]`) | no | yes |
 | Elena to Mara, after Kai has left: "Watch him." | yes | no |
 
-In `narrator` mode, the **narrator** writes the whole scene and knows everything. A narrator can also write messages in `characters` mode; an entry with `knownBy: ["narrator"]` is known only by the narrator, which is how a mystery's clues stay hidden from its suspects. Knowledge is about characters, never about what people can read in the file.
+Suppose Elena says "Kai, get out" in front of Mara and Kai leaves in the same message. Set `"scene.present": ["boss", "elena"]` and give the command `"knownBy": ["boss", "kai"]` so Kai hears it too.
+
+In `narrator` mode, the narrator writes the whole scene. In either mode, the narrator knows everything except the parts of hidden messages. An entry with `knownBy: ["narrator"]` keeps a mystery's answer from its suspects. Anyone with the file can still read it.
 
 ## 6. Keeping score
 
@@ -222,7 +218,7 @@ The harbor bells keep time in the heist. A **variable** holds a value such as th
 ```
 
 ```json
-{ "id": "trust", "type": "int", "per": "cast", "initial": { "*": 50, "elena": 70, "kai": 40 }, "min": 0, "max": 100,
+{ "id": "trust", "type": "int", "per": "cast", "initial": 50, "initialFor": { "elena": 70, "kai": 40 }, "min": 0, "max": 100,
   "maxStep": 20, "spoiler": true,
   "description": "How much this character trusts {{player}}, from 0 to 100. Rises when promises are kept; falls on lies and reckless orders." }
 ```
@@ -232,17 +228,17 @@ The harbor bells keep time in the heist. A **variable** holds a value such as th
   "by": ["player"], "description": "How {{player}} wants the job done." }
 ```
 
-- **`type`** is `bool`, `int`, `string`, `enum` (one of `values`) or `set` (a list of distinct strings, such as an inventory). Numeric state uses whole numbers.
+- **`type`** is `bool`, `int`, `string`, `character` (a character ID or `""` for no one), `enum` (one of `values`) or `set` (a list of distinct strings, such as an inventory). Numeric state uses whole numbers.
 - **`name`** is optional. Here "Plan" labels the variable and `approach` is its ID. **`description`** explains what the value means and what moves it.
 - **`by`** defaults to `["model"]`. Use `["player"]` for choices like the plan for the job, or `[]` for a value only an opening should set.
-- **`min` and `max`** keep the bell between 6 and 12. Starting values must be in range. **`maxStep`** and **`oneWay`** tell a model that it moves at most 2 in a message and never goes back.
-- **`per: "cast"`** keeps one value per character in the cast, read as `state.trust.kai`. `initial` gives Elena and Kai their own starting values, and `*` everyone else's.
+- **`min` and `max`** give the bell a range of 6 to 12. Starting values must be in range. **`maxStep`** and **`oneWay`** tell a model that it moves at most 2 in a message and never goes back.
+- **`per: "cast"`** keeps one value per character in the cast, read as `state.trust.kai`. `initialFor` gives Elena and Kai their own starting values. Everyone else starts at `initial`.
 - **`labels`** name the values for people.
-- **`spoiler`** marks the value and its changes as spoilers for the players.
+- **`spoiler`** marks the value and its changes as spoilers for players. Characters still know scenario variables.
 
-A value is written by the same name it is read by. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds each player's character unless that character is marked `spoiler`. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
+An opening or message sets a value by its full name. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds each player's character unless that character is marked `spoiler`. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
 
-To put a value in front of the characters, write it into an entry. You choose the wording, and who knows it:
+Write values into an entry to show them in the author's words.
 
 ```json
 { "id": "clock", "text": "The last bell to ring was the {{state.bell}}th. The plan: {{state.approach}}." }
@@ -253,16 +249,18 @@ To put a value in front of the characters, write it into an entry. You choose th
 In a character's entries, `char` in a condition is that character's ID and `{{char}}` in text is their name. Kai declares `nerve`, an `int` from 0 to 3, in his own `variables`, and his own entries read it as `own.nerve`:
 
 ```json
-{ "id": "rattled", "knownBy": ["kai"], "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
+{ "id": "rattled", "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
 ```
 
-**Conditions** such as that `when` are short formulas in CEL, a small and safe expression language:
+A character or world can read only its own variables. Put an entry that depends on both Kai and the clock in the scenario. It can read `characters.kai.nerve` and `state.bell`.
+
+**Conditions** such as `when` are short formulas in CEL. Here are some for the heist.
 
 | Condition | True when |
 | --- | --- |
 | `state.bell >= 10` | the tenth bell or later has rung |
 | `scene.location == 'vault'` | the scene is in the vault |
-| `state.trust.kai >= 80 && hour >= 0 && hour < 6` | Kai trusts the player's character and it is before 6 a.m. where they are |
+| `state.trust.kai >= 80 && hour < 6` | Kai trusts the player's character and it is before 6 a.m. where they are |
 | `opening == 'gates' && round == 0` | the session started at the manor gates and the player hasn't written yet |
 | `hit('glass') && !hit('guard')` | in an entry: "glass" was mentioned and "guard" wasn't |
 
@@ -273,11 +271,11 @@ A Troupe file holds no rules that run. Play moves on when state changes, and ent
 The description tells the model when to change a value. The bell goes up as story time passes, and trust rises and falls with what the player does. A one-way `bool` can track an event that's hard to test with a formula.
 
 ```json
-{ "id": "kai_confessed", "type": "bool", "oneWay": true,
-  "description": "Kai has confessed the Duke's deal to {{player}}." }
+{ "id": "confessed", "type": "bool", "oneWay": true,
+  "description": "Kai has confessed the Duke's deal to the crew." }
 ```
 
-A model sets it when it happens, and from then on it is a recorded fact. Entries with `when` make such facts matter. Add these to the scenario's `entries`:
+Give this variable to Kai. Even the description of a shared variable would give away his secret. Once Kai confesses, a message can record that fact. Add these entries to the scenario to show how state shapes the story.
 
 ```json
 { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." }
@@ -288,12 +286,12 @@ A model sets it when it happens, and from then on it is a recorded fact. Entries
 ```
 
 ```json
-{ "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." }
+{ "id": "betrayed", "knownBy": ["elena"], "when": "characters.kai.confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." }
 ```
 
 - **`twelfth`** is direction: once the twelfth bell rings, it tells the model to end the heist.
 - While the crew is on the rooftops, **`chance`** gives the patrol a 30% chance to activate for each model message. For half a percent, write `"chance": 0.5`.
-- **`betrayed`** tells Elena how to react once Kai confesses. Keeping this entry with the heist lets other scenarios use Elena without declaring `kai_confessed`.
+- **`betrayed`** checks Kai's variable to tell Elena how to react once he confesses.
 
 The full story, with its secrets, variables and entries in place, is [Format Appendix B.2](../spec/format.md#b2-a-story-the-lantern-heist), also in [`examples/lantern-heist/story.json`](../examples/lantern-heist/story.json); its second opening, `caught`, is written out in place of `gates`.
 
@@ -304,16 +302,20 @@ Playing never changes the story. Play is saved as a **session**: a header line n
 ```mermaid
 flowchart TD
   O1["Opening: rooftop briefing"] --> P2["Mara: We wait for the eighth bell."]
-  P2 --> K3["Kai: East stair. Sure. (fog)"]
-  P2 --> K4["Kai: Fine. Your plan, boss. (rain)"]
+  P2 --> K3["Kai: East stair. Sure. (he leaves)"]
+  P2 --> K4["Kai: Fine. Your plan, boss. (the seventh bell rings)"]
   O2["Opening: at the manor gates"]
 ```
 
-Each message records what changed and who changed it. To recover the state at a message, start with the initial values and apply the changes along its path. Time lost on one branch is still there to spend on the other. [Format Appendix B.3](../spec/format.md#b3-session) shows the rooftop opening and both replies as a file.
+The root records the starting scene, the opening's explicit values and the players' choices in one `set`. It saves the opening exactly as it reads after the choices. Mara sees her name in place of `{{player}}`. If she types `{{player}}` herself, those braces stay in the conversation.
 
-The player's character usually lives in the session, not the story, and so does anyone new who joins during the session. What players and models write is stored as written, so a `{{player}}` typed in a message stays as typed.
+Each later `set` gives the new values on its branch. In [Format Appendix B.3](../spec/format.md#b3-session) the seventh bell rings in one reply and Kai leaves in the other. On each branch the last value of the right type wins. If a later draft starts Kai's trust at 30, the branch where he leaves gets 30. The other keeps its recorded 50. Keep the original story with the session for an exact replay.
 
-The people playing can set **boundaries**: `lines`, things never to show, and `veils`, things that may happen only offscreen. They hold for the whole session.
+A message with `"char": "kai"` is written as Kai. A part can override that with `speaker`. The seventh bell rings in a part marked `"speaker": "narrator"`.
+
+The header holds Mara's character. **`scene.players`** records whom people play, and **`scene.present`** who is in the room. If a friend takes over Kai on one branch, set `"scene.players": ["boss", "kai"]` there. Kai can still step outside.
+
+A header **`note`** such as "No spiders. Keep the pace slow." gives direction across branches. Anyone with the file can read it.
 
 ## 9. Companions who remember
 
@@ -326,18 +328,18 @@ A variable for closeness goes in the character's own `variables`, so it travels 
   "description": "How close {{char}} feels to {{player}}." }
 ```
 
-Her entries can react to it, such as `"when": "own.closeness >= 60"` for an entry in which she teases the player gently. During a session, memories are added as entries on a message, with `retrievable` so each can be recalled when it matters. A `title` is optional.
+Her entries can react to it, such as `"when": "own.closeness >= 60"` for an entry in which she teases the player gently. During a session, memories are added as entries on a message, with `retrievable` so each can be recalled when it matters. A session entry needs `knownBy`. Its `title` is optional and its text stays as written.
 
 ```json
 { "id": "harbor_wall", "title": "The promise about the harbor wall", "retrievable": true, "knownBy": ["elena"],
   "text": "Elena promised Mara they would walk the harbor wall together on the first dry night." }
 ```
 
-A memory added on a message holds from there on, on that branch only, so an alternative reply doesn't see it.
+A memory added on a message holds from there on, on that branch only, so an alternative reply doesn't see it. A later message can end it with `"drop": ["session/harbor_wall"]`.
 
 ## 10. Coming from Character Card V2/V3
 
-A V2/V3 card becomes a story with one character and a scenario: greetings become alternative openings, the scenario text becomes the `premise`, the system prompt and post-history instructions become entries known only by the character, and the lorebook becomes entries, with secondary keys written as `when` with `hit()`. A SillyTavern chat file becomes a session, with alternative replies as siblings. [Character Card V2/V3 and Troupe](character-cards.md) maps each field on import, and back where it can.
+A V2/V3 card becomes a story with one character and a scenario. Greetings become alternative openings and the scenario text becomes the `premise`. The system prompt, post-history instructions and lorebook become entries. Use `hit()` in `when` for secondary keys. A SillyTavern chat file becomes a session, with alternative replies as siblings. [Character Card V2/V3 and Troupe](character-cards.md) maps each field on import, and back where it can.
 
 ## 11. Where next
 

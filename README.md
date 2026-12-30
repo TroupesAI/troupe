@@ -2,7 +2,7 @@
 
 An open file format for AI roleplay: characters, the worlds they live in, the scenarios that bring them together, and sessions: scenarios as people play them, with their state and every change recorded.
 
-**Status:** v0.15 draft. Breaking changes are allowed until 1.0, which is tagged once none is pending and the conformance suite covers the spec.
+**Status:** v0.16 draft. Breaking changes are allowed until 1.0, which is tagged once none is pending and the conformance suite covers the spec.
 
 ## A first look
 
@@ -10,7 +10,7 @@ A complete Troupe story: one character, and a scenario to play with her.
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [
     { "id": "elena", "name": "Elena Voss", "description": "A meticulous thief and mapmaker. Calm, exacting, dry humor." }

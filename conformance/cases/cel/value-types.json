@@ -1,5 +1,5 @@
 {
-  "description": "elapsed is whole seconds, rounded down, and 0 for a negative gap (Format 10.1); expressions use only bool, int, string, list and map values, so double, bytes, uint and null literals and timestamps fail to check (Format 10.2)",
+  "description": "Conditions use only bool, int, string, list and map values (Format 10.2).",
   "story": {
     "kind": "story",
     "scenarios": [
@@ -15,61 +15,7 @@
       }
     ]
   },
-  "session": {
-    "header": {
-      "kind": "session",
-      "scenario": "s"
-    },
-    "messages": [
-      {
-        "id": "1",
-        "from": "player",
-        "at": "2026-10-09T10:00:00.900Z",
-        "content": [
-          {
-            "text": "x"
-          }
-        ]
-      },
-      {
-        "id": "2",
-        "parent": "1",
-        "from": "player",
-        "at": "2026-10-09T10:00:02.100Z",
-        "content": [
-          {
-            "text": "y"
-          }
-        ]
-      },
-      {
-        "id": "3",
-        "parent": "2",
-        "from": "player",
-        "at": "2026-10-09T09:59:00Z",
-        "content": [
-          {
-            "text": "z"
-          }
-        ]
-      }
-    ]
-  },
   "tests": [
-    {
-      "type": "cel",
-      "name": "1.2 seconds round down to 1",
-      "at": "2",
-      "expr": "elapsed == 1",
-      "expect": true
-    },
-    {
-      "type": "cel",
-      "name": "a negative gap is 0",
-      "at": "3",
-      "expr": "elapsed == 0",
-      "expect": true
-    },
     {
       "type": "cel",
       "expr": "state.zero != null",

@@ -8,6 +8,7 @@
         "briefing": "Bring {{a_lamp}}.",
         "cast": [
           {
+            "seat": "you",
             "notes": "{{nobody}} sits here."
           }
         ],

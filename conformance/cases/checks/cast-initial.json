@@ -28,13 +28,13 @@
             "type": "int",
             "per": "cast",
             "description": "Trust in each cast member.",
-            "initial": {
-              "*": 11,
+            "initial": 11,
+            "min": 0,
+            "max": 10,
+            "initialFor": {
               "a": -1,
               "b": "high"
-            },
-            "min": 0,
-            "max": 10
+            }
           }
         ]
       }
@@ -50,15 +50,15 @@
         "includes": [
           {
             "code": "INVALID_VALUE",
-            "at": "/scenarios/0/variables/0/initial/*"
+            "at": "/scenarios/0/variables/0/initial"
           },
           {
             "code": "INVALID_VALUE",
-            "at": "/scenarios/0/variables/0/initial/a"
+            "at": "/scenarios/0/variables/0/initialFor/a"
           },
           {
             "code": "INVALID_VALUE",
-            "at": "/scenarios/0/variables/0/initial/b"
+            "at": "/scenarios/0/variables/0/initialFor/b"
           }
         ]
       }

@@ -1,6 +1,6 @@
 {
-  "$schema": "https://docs.troupes.ai/schema/0.15/story.schema.json",
-  "troupe": "0.15",
+  "$schema": "https://docs.troupes.ai/schema/0.16/story.schema.json",
+  "troupe": "0.16",
   "kind": "story",
   "id": "4b7d2c1e-9a3f-4e8b-b6d0-2f5a8c9e1d37",
   "name": "The Lantern Heist",
@@ -27,8 +27,14 @@
           { "speaker": "char", "text": "Three doors, two guards, one chance. No." }
         ]
       ],
+      "variables": [
+        {
+          "id": "key_revealed", "type": "bool", "oneWay": true,
+          "description": "Elena has told the crew she has the vault's master key."
+        }
+      ],
       "entries": [
-        { "id": "master_key", "knownBy": ["elena"], "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
+        { "id": "master_key", "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
       ],
       "avatar": "elena.webp"
     },
@@ -41,12 +47,16 @@
         {
           "id": "nerve", "type": "int", "min": 0, "max": 3, "maxStep": 1,
           "description": "How close Kai is to losing his nerve and running: 0 is steady, 3 is about to bolt."
+        },
+        {
+          "id": "confessed", "type": "bool", "oneWay": true,
+          "description": "Kai has confessed the Duke's deal to the crew."
         }
       ],
       "entries": [
-        { "id": "voice", "knownBy": ["kai"], "depth": 4, "text": "{{char}} calls people 'boss' and talks in quick, joking bursts." },
-        { "id": "deal", "knownBy": ["kai"], "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
-        { "id": "rattled", "knownBy": ["kai"], "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
+        { "id": "voice", "depth": 4, "text": "{{char}} calls people 'boss' and talks in quick, joking bursts." },
+        { "id": "deal", "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
+        { "id": "rattled", "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
       ],
       "avatar": "kai.webp"
     }
@@ -64,9 +74,7 @@
       ],
       "entries": [
         { "id": "storm_lantern", "keywords": ["lantern"], "priority": 80, "text": "The lantern holds a captured storm. If its glass cracks, the harbor floods within the hour." },
-        { "id": "guards", "when": "'manor' in scene.within", "text": "Guards walk the manor in pairs and change shifts at every bell." },
-        { "id": "weather_rain", "group": "weather", "weight": 3, "sticky": 6, "cooldown": 4, "text": "Rain keeps falling, slicking every roof and muffling footsteps." },
-        { "id": "weather_fog", "group": "weather", "sticky": 6, "cooldown": 4, "text": "Fog rolls in from the harbor; nobody can see past ten paces." }
+        { "id": "guards", "when": "'manor' in scene.within", "text": "Guards walk the manor in pairs and change shifts at every bell." }
       ]
     }
   ],
@@ -77,7 +85,7 @@
       "premise": "Port Veyra, the night of the Tide Festival. {{player}} has hired two thieves to steal the Duke's storm lantern before the harbor bells ring twelve.",
       "briefing": "You are the crew's boss. Elena plans; Kai improvises. Someone in this crew is not what they seem.",
       "cast": [
-        { "notes": "The crew's boss, who hired them both." },
+        { "seat": "boss", "notes": "The crew's boss, who hired them both." },
         { "character": "elena" },
         { "character": "kai", "notes": "Tonight Kai is jumpy and keeps glancing toward the harbor." }
       ],
@@ -88,7 +96,7 @@
           "maxStep": 2, "oneWay": true
         },
         {
-          "id": "trust", "type": "int", "per": "cast", "initial": { "*": 50, "elena": 70, "kai": 40 }, "min": 0, "max": 100,
+          "id": "trust", "type": "int", "per": "cast", "initial": 50, "initialFor": { "elena": 70, "kai": 40 }, "min": 0, "max": 100,
           "description": "How much this character trusts {{player}}, from 0 to 100. Rises when promises are kept or risks are shared; falls on lies and reckless orders.",
           "maxStep": 20, "spoiler": true
         },
@@ -97,14 +105,6 @@
           "labels": { "quiet": "Slip in unseen", "loud": "Make a scene and grab it" },
           "description": "How {{player}} wants the job done.",
           "by": ["player"]
-        },
-        {
-          "id": "key_revealed", "type": "bool", "oneWay": true,
-          "description": "Elena has told the crew she has the vault's master key."
-        },
-        {
-          "id": "kai_confessed", "type": "bool", "oneWay": true,
-          "description": "Kai has confessed the Duke's deal to {{player}}."
         }
       ],
       "entries": [
@@ -113,9 +113,9 @@
         { "id": "late", "position": "system", "when": "state.bell >= 10", "text": "Time is short. Every exchange should cost the crew something." },
         { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." },
         { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." },
-        { "id": "key_known", "when": "state.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
-        { "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
-        { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal if asked directly." }
+        { "id": "key_known", "when": "characters.elena.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
+        { "id": "betrayed", "knownBy": ["elena"], "when": "characters.kai.confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
+        { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal to the crew if asked directly." }
       ],
       "openings": [
         {

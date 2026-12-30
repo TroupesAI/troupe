@@ -6,15 +6,17 @@ This guide shows how to build common stories from Troupe's primitives. It is inf
 
 Most patterns are built from entries, variables and conditions.
 
-### Author's notes and player boundaries
+### Session notes and branch changes
 
-Players' lines and veils go in the session's `boundaries`, which hold for the whole session. An author's note is a session entry on the root, placed in `system`:
+Put preferences and limits for every branch in the session header's `note`, such as `"Keep the pace slow. Leave injuries offscreen."` The note gives direction outside the story. Its text stays literal and anyone with the file can read it.
+
+For a change on one branch, add an entry to the message where it begins. A session entry always names its audience. Its text is literal, even if it quotes a macro.
 
 ```json
-{ "id": "note", "position": "system", "text": "Keep the pace slow; let silences land." }
+{ "id": "route", "knownBy": ["kai", "elena"], "text": "Kai and Elena agreed to meet at the east stair." }
 ```
 
-Replacing it later is another session entry with the same ID, and `"disabled": true` removes it. A reminder every few rounds is `"when": "round % 4 == 0"` with a `depth`.
+A later message can replace the plan by adding an entry with the same ID, or end it with `"drop": ["session/route"]`. A replacement goes last. A message can also end a story entry, for example `"drop": ["worlds/veyra/guards"]` if the guards have deserted. Drops take effect before additions on that message (Format 11.3).
 
 ### Goals and arcs
 
@@ -25,14 +27,14 @@ A scenario `enum` `phase` tracks where play stands, and a model moves it on when
   "description": "The heist's phase: setup until the crew enters the manor, heist until they hold the lantern, then escape." }
 ```
 
-Entries gated on it give each phase its goals and direction:
+Give each phase its own goals with entries in the scenario.
 
 ```text
 { "id": "goal_setup", "knownBy": ["elena"], "when": "state.phase == 'setup'", "text": "Elena wants to prove the plan works without Kai." },
 { "id": "goal_escape", "knownBy": ["elena"], "when": "state.phase == 'escape'", "text": "Elena will protect Kai at any cost." }
 ```
 
-`oneWay` tells the model to move only forward through `values`. A smaller beat written in plain words is a model-set one-way `bool`, as Format Appendix B.2 does with `kai_confessed`.
+`oneWay` tells the model to move only forward through `values`. For an event like Kai's confession, use a one-way `bool`. Keep it in Kai's `variables` so its description doesn't reveal his secret (Format Appendix B.2).
 
 ### Relationships
 
@@ -43,17 +45,38 @@ A character's feelings toward everyone in the cast are its own keyed variable:
   "description": "How {{char}} feels about each person." }
 ```
 
-An entry on the character shows its feelings toward the player's character: `{"id": "toward", "knownBy": ["kai"], "text": "{{char}} toward {{player}}: {{own.feelings.player}}."}`. Its conditions read a key with brackets: `"when": "own.feelings[player] < -50"`.
+An entry on the character shows their feelings toward the player's character with `{{own.feelings[player]}}`. Its condition can read the same key, as in `"when": "own.feelings[player] < -50"`. Use `initialFor` to give one cast member a different start, as in `"initialFor": {"boss": 50}` for the seat `boss`.
+
+### Who holds an object
+
+Use a `character` variable to track who carries the lantern.
+
+```json
+{ "id": "holder", "type": "character", "labels": { "": "no one" },
+  "description": "Who carries the lantern." }
+```
+
+In a scenario entry, `{{state.holder}}` shows "no one" at first and "Kai" after `"state.holder": "kai"`. A `set` of character IDs shows the IDs as written. For a crew, a `bool` with `per: "cast"` pairs each character's name with their membership.
 
 ### Inventory
 
-A `set` without `values` holds free-form items: `["rope", "a silver chalice"]`. For quantities, use an `int` with `per: "*"` and `min: 0`, changed as `{"state.inventory.torch": 2}`. Setting a key back to 0 removes it, and keys render with underscores as spaces.
+A `set` without `values` holds free-form items like `["rope", "a silver chalice"]`. For quantities, use an `int` with `per: "*"` and `min: 0`. Record the whole inventory each time it changes.
+
+```json
+{ "state.inventory": { "torch": 0, "silver chalice": 1 } }
+```
+
+`{{state.inventory['silver chalice']}}` shows 1. Leave the torch out of the next inventory to remove it. Its count still reads 0, but `'torch' in state.inventory` becomes false.
 
 ### Rosters and newcomers
 
-Make the people who matter characters, with a `summary` for when they are offstage, and the rest world entries with their names as keywords. Someone new who appears during play joins the session's characters.
+Give players seats like `{"seat": "boss"}` for characters they bring. To reserve a story character for a player, use `{"character": "kai", "player": true}`. Kai joins the cast when someone claims the role. A player can also take over an ordinary cast member.
 
-Mark a surprise character `spoiler` in the cast to start them offstage. Keep their identity out of the briefing and other characters' summaries. Check the macros too. A briefing that shows `{{state.trust}}` can give away every name in the cast (Format 9).
+Someone new can join during play. Put their character in the header, using the seat ID if they fill one. On the message where they join, update `scene.players` for who plays and `scene.present` for who is there. Until a seat is filled on that branch, a `character` variable naming the seat shows its ID unless it has a label.
+
+Mark a surprise character `spoiler` to start them offstage. Even `knownBy: "everyone"` waits for their first appearance to share their entries with others. To give someone prior knowledge, list them by ID in `knownBy`. Once revealed, public entries can still activate after the character leaves. To require their presence, add `"when": "char in scene.present"` to the character's entry.
+
+Keep their identity out of previews. Check the macros too. A briefing that shows `{{state.trust}}` can give away every name in the cast (Format 9).
 
 ### Companions that remember
 
@@ -61,7 +84,7 @@ The [beginner's guide](beginners.md#9-companions-who-remember) builds one: a `cl
 
 ### Time awareness
 
-`elapsed`, `hour` and `weekday` let a companion notice time. `hour` and `weekday` read the local time at the offset of the latest message's `at`, the evaluation point (Format 10.1), and are −1 when it has none: `{"id": "late_night", "when": "hour >= 0 && hour < 5", "text": "It is the middle of the night where {{player}} is."}`. `"when": "elapsed >= 86400"` notices that the player has been away for a day.
+`hour` and `weekday` read the local time of the latest player message with content, so `"when": "hour < 5"` means the player wrote before 5 a.m. Use `"when": "elapsed >= 86400"` for a gap of at least a day between the last message with content and the start of the players' next turn. Without the required timestamps these tests are false (Format 10.1).
 
 ### Point-in-time canon
 
@@ -69,13 +92,11 @@ A one-way `enum` `chapter`, with entries gated on it, keeps a canon character fr
 
 ### Casts from several stories
 
-Copy the characters into a new story, add a scenario with a cast, and rename clashing IDs. Carry over their credits in `about`, for example "Elena from The Lantern Heist by Sakura (CC BY 4.0)." Before adding characters or worlds to an existing story, spell out any default casts or world lists you want to keep. In a story, a renamed ID appears in:
+Copy the characters with their entries and variables into a new story. Give the new story its own ID and carry over credits in `about`, for example "Elena from The Lantern Heist by Sakura (CC BY 4.0)." Before adding characters or worlds to an existing story, spell out any default casts or world lists you want to keep.
 
-- cast members, `knownBy`, speakers, example speakers, `scenario.worlds` and location `parent`;
-- `per` lists and the keys of `initial` objects;
-- opening `set` state keys and values: `state.kai.nerve`, `state.trust.kai`, `scene.present`, `scene.location`;
-- enum and set `values`, their `labels`, and string state values that hold character or location IDs;
-- `state` and `own` macro paths at any segment, such as `{{state.trust.kai}}` and `{{own.feelings.kai}}`;
-- CEL member paths such as `state.kai.nerve`, and string literals in CEL that name it, such as `'kai' in scene.present`.
+A character or world reads its own variables through `own`. Put rules that use more than one owner's variables in the scenario, where `characters.kai.nerve`, `worlds.veyra.tide` and `state.bell` can appear together. Before reusing a character, check references to people and places. Rename clashing IDs everywhere they appear.
 
-Each character brings its own entries and variables. Check references to other characters, worlds and scenario variables before reusing it.
+- The cast, `knownBy`, speakers (including examples), `scenario.worlds` and location `parent`.
+- `initialFor` keys and the starting values and labels of `character` variables.
+- Opening `set` keys and values, including `state.trust.kai`, `scene.present` and `scene.location`.
+- Macro and condition paths, quoted keys and ID comparisons like `'kai' in scene.present`.

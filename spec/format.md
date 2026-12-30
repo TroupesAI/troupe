@@ -1,6 +1,6 @@
 # Troupe Format
 
-**Version 0.15 (draft)** · November 1, 2026
+**Version 0.16 (draft)** · December 30, 2026
 
 Troupe is an open file format for AI roleplay: characters, the worlds they live in, the scenarios that bring them together, and sessions: scenarios as people play them, with their state and every change recorded. A story can hold a single character or a full cast.
 
@@ -43,7 +43,7 @@ This document defines the files and what every field means.
 
 ### 1.1 Goals
 
-- **Recorded.** Every change to state is recorded in the session, so its state never depends on how it was played.
+- **Recorded.** A session records what happened on each branch. Editing a story can change defaults but leaves the record intact.
 - **Small.** A few primitives that compose.
 - **Multi-character.** Casts, several players, a narrator and per-character knowledge are built in, and characters stay self-contained when combined.
 - **State without code.** Stats, relationships and inventories are typed variables that players and models change. Files hold no rules that run.
@@ -79,7 +79,7 @@ This is a complete story: a character, and a scenario to play with them. Each op
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [
     { "id": "elena", "name": "Elena Voss", "description": "A meticulous thief and mapmaker. Calm, exacting, dry humor." }
@@ -109,34 +109,33 @@ MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and
 
 - Documents are I-JSON (RFC 7493): UTF-8 without a byte order mark, no duplicate member names, no surrogate or noncharacter code points, written or escaped, and numbers within the range of an IEEE 754 double. Unlike RFC 7493, a number may have more precision than a double holds, and is rounded to the nearest double. Integer fields are within ±(2^53 − 1), which the schemas require, so a value outside it is `SCHEMA` (section 15.3). Writers write integers without a fraction or exponent, but a number with a zero fraction, such as `8.0`, is still an integer.
 - **Empty values.** `null` never appears in a field this spec defines or in a state value. Omit empty optional fields. The exceptions are `ext`, state values (`""`, `[]` and `{}`), and `[]` in `scenario.worlds`, a story's `warnings` and a variable's `by`. Names, variable descriptions and the strings in lists such as `tags`, `keywords` and `values` are never empty, and an example exchange has at least one line.
-- **Defaults are normative.** Every default stated in this document or its TypeScript comments applies when a field is absent. Every boolean defaults to `false`, and one written `false` is the same as an absent one.
+- **Defaults are normative.** Every default stated in this document or its TypeScript comments applies when a field is absent. Optional boolean flags default to `false`.
 
 ### 2.3 Identifiers
 
 | Kind | Grammar |
 | --- | --- |
-| Author IDs: characters, worlds, scenarios, locations, entries, openings, variables, groups, variable keys | `^[a-z][a-z0-9_]{0,63}$` |
-| Message and story IDs | `^[A-Za-z0-9_-]{1,64}$` |
+| Author IDs: characters, seats, worlds, scenarios, locations, entries, openings, variables | `^[a-z][a-z0-9_]{0,63}$` |
+| Message, session and story IDs | `^[A-Za-z0-9_-]{1,64}$` |
 
 - Author IDs MUST NOT be a CEL reserved word: `as`, `break`, `const`, `continue`, `else`, `false`, `for`, `function`, `if`, `import`, `in`, `let`, `loop`, `namespace`, `null`, `package`, `return`, `true`, `var`, `void`, `while`.
-- Characters, worlds and scenarios MUST NOT use the IDs `char`, `player`, `narrator`, `session`, `state`, `scene`, `players` or `own`. Variables MUST NOT be named `scene` or `own`, and variable keys MUST NOT be `char` or `player`.
+- Characters, seats, worlds and scenarios MUST NOT use the IDs `char`, `player`, `narrator`, `everyone` or `session`. The ID `you` is reserved among them for seats and session characters.
 
 | IDs | Unique among |
 | --- | --- |
-| Characters, worlds, scenarios | All of them, in the story and the session |
-| Scenario variables | Also every character and world ID in the story or session |
-| Entries | The same owner; session entries, the same message (section 11.3) |
-| Variables | The same owner |
-| Locations | The story and the session |
-| A scenario's cast members and `worlds` | The scenario: each names a character or world once |
+| Characters, seats, worlds and scenarios | All four together in a story. Different scenarios may use the same seat ID |
+| Session characters and worlds | Both together in the header |
+| Entries, variables | Each within its owner. Entries added by messages have distinct IDs within each message |
+| Locations | Within the story and separately within the header |
+| Cast members and `worlds` | A scenario names each character, seat and world at most once |
 | Openings | The same scenario |
 | Messages | The session |
 
 ### 2.4 References
 
 - Objects refer to each other by plain ID.
-- Entries are named `<owner>/<id>`, such as `veyra/late_bells`. Entries added by messages have the owner `session`.
-- State uses dots instead (section 8.2): `state.bell`, `state.trust.kai`, `state.kai.nerve`.
+- An **entry reference** names the owner's kind, ID and entry, as in `characters/kai/deal`, `worlds/veyra/guards` or `scenarios/heist/clock`. Entries added by messages use `session/<id>`.
+- State uses dots (section 8.2), as in `state.trust.kai` and `characters.kai.nerve`.
 
 ### 2.5 Text
 
@@ -153,7 +152,7 @@ A story is the document authors publish: the spec version and publishing metadat
 ```ts
 interface Story {
   $schema?: string;
-  troupe: string;                  // spec version, e.g. "0.15"
+  troupe: string;                  // spec version, e.g. "0.16"
   kind: "story";
   id?: string;                     // a random ID, such as a UUID; lets sessions find the story
   name?: string;                   // the title
@@ -173,6 +172,7 @@ interface Story {
 }
 ```
 
+- **`id`** stays the same across revisions. A derivative such as a remix or translation takes a new ID.
 - **`rating`** covers the strongest material in the story, including its images and the scenes the author intends it to lead to. `general` has no material intended only for adults. `mature` covers adult themes such as drug use, sex or graphic violence, without explicit sexual detail. `explicit` includes explicit sexual content.
 - An absent `rating` or `warnings` says nothing about the content.
 - **Previews.** Story and scenario names and taglines, `about`, briefings and character names and summaries are intended for players before play. A `spoiler` cast member's name and summary are exceptions until revealed (section 6.1). Previews include whatever their macros reveal (section 9). Other text may give away the plot. Warnings apply even when they reveal a spoiler.
@@ -181,7 +181,7 @@ interface Story {
 
 ## 4. Character
 
-A character is anyone who can take part in a scenario, played by a model or by a **player**, a person playing. `players`, and `player` wherever it names a character, as in conditions and `{{player}}`, name players' characters, not people. A character carries its own entries and variables.
+A character is anyone who can take part in a scenario, played by a model or by a **player**, a person playing. A character carries its own entries and variables.
 
 ```ts
 interface Character {
@@ -189,7 +189,7 @@ interface Character {
   name: string;                    // what people and models call them
   aliases?: string[];              // other names, including a full name
   description: string;             // Markdown
-  summary?: string;                // short version, for when they are offstage
+  summary?: string;                // short version of the public description
   examples?: Line[][];             // sample exchanges
   entries?: Entry[];               // lore, direction, secrets, goals (section 7)
   variables?: Variable[];          // the character's own state, read as own.<id> (section 8)
@@ -204,7 +204,7 @@ interface Line {
 }
 ```
 
-- **`description`** is everything the model needs to play the character, appearance included. Heading names carry no meaning.
+- **`description`** tells who the character is, as others may know them. A `summary` is a shorter account for the same audience. Secrets belong in entries (section 7.4).
 - **`examples`** show how the character talks. A `char` or `player` speaker means what `{{char}}` or `{{player}}` would in this character's text (section 9). Examples are never part of history.
 
 ---
@@ -251,34 +251,35 @@ interface Scenario {
   narratorName?: string;           // what text calls the narrator, in the story's language; "the narrator"
   cast?: CastMember[];             // section 6.1
   worlds?: string[];               // world IDs; every story world; [] for none
-  openings?: Opening[];            // none = the player writes first
+  openings?: Opening[];            // alternatives for the first message
   entries?: Entry[];
   variables?: Variable[];          // shared state, read as state.<id>
   ext?: Ext;
 }
 
 interface CastMember {
-  character?: string;              // absent = a seat (section 6.1)
-  player?: boolean;                // with character: a seat a person plays as written
-  notes?: string;                  // scenario-specific context
-  spoiler?: boolean;               // a spoiler for players until present on the path (section 6.1)
+  character?: string;              // a story character, or give a seat instead
+  seat?: string;                   // the ID a player brings a character under
+  player?: boolean;                // character only, reserved for a player
+  spoiler?: boolean;               // character only, starts offstage
+  notes?: string;                  // who they are in this scenario
   ext?: Ext;
 }
 
 interface Opening {
   id: string;
   name?: string;                   // for people, not models
-  set?: Record<string, Json>;      // starting values, including scene.location and scene.present
-  content?: Part[];                // the first message; absent = a model writes it
+  set?: Record<string, Value>;     // starting values (section 8.5)
+  content?: Part[];                // the opening message, if any
   ext?: Ext;
 }
 ```
 
 ### 6.1 Cast
 
-- The default cast is one player seat followed by every story character, in story order. A cast may hold only seats. Characters outside the cast take no part in the scenario.
-- **Seats** are cast members without `character`, filled by a character a player brings, and members with `player`, which a player plays as written, filled when `players` lists their character (section 11.2). A seat that no player fills is left out of the cast.
-- A cast member marked **`spoiler`** starts offstage. Its identity is a spoiler for players until the first message on the path, root included, whose `scene.present` lists it (section 8.6). Leaving the scene does not undo that reveal.
+- A cast member names either a `character` or a **seat**, a place for a character a player brings. The default cast is the seat `you` followed by every story character in story order. A cast can be all seats.
+- A story can refer to a seat by ID before it is filled, as in `"state.trust.boss": 60` or `"knownBy": ["boss"]`. A character marked `player` reserves an existing role for a player. Vacant seats and unclaimed roles stay out of the cast (section 11.2).
+- A **`spoiler`** character starts offstage, even when a player claims the role. The first message on a path, root included, whose `scene.present` lists the character reveals them on that path. Leaving the scene does not undo the reveal.
 
 ### 6.2 Modes
 
@@ -289,13 +290,13 @@ Every model message is **written for** one character or the narrator; its `char`
 
 ### 6.3 Openings
 
-- Each opening that is played starts its own root message (section 11.1); conditions see the chosen one as `opening`.
-- `set` gives starting values, written like a change (section 8.5): `{"scene.location": "vault", "state.bell": 11, "state.kai.nerve": 2}`. It may set the variables of a character that a cast member marked `player` names, and that character's key of `"cast"` variables; these apply only in sessions where a player fills the seat (section 11.1).
-- **Without `content`**, a model writes the first message.
+- Each opening played makes a root message (section 11.1). Conditions see its ID as `opening`.
+- `set` gives starting values, such as `{"scene.location": "vault", "state.bell": 11, "characters.kai.nerve": 2}`.
+- Without `content`, the opening sets up the scene for the first reply.
 
 ### 6.4 What a session uses
 
-In a scenario, the worlds **in use** are its `worlds`, and the characters in use those its cast members name; in a session, they are the scenario's and the session's worlds, and the session's cast (section 11.2). The entries and variables in use are those of the scenario and of the worlds and characters in use, and in a session also the session's own entries, each from the message that adds it, on that message's path (section 11.3). Each keeps its owner (section 8.2).
+The worlds **in use** are the scenario's `worlds` and any the session adds. All locations remain available, including those in unused worlds. The characters in use are the cast at the evaluation point (sections 10.1 and 11.2). The variables in use belong to the scenario and those worlds and characters.
 
 ---
 
@@ -309,26 +310,14 @@ interface Entry {
   text: string;
   title?: string;                  // a short name
 
-  // activation (section 7.2)
   keywords?: string[];             // words that activate it
   retrievable?: boolean;           // retrieved on demand
   when?: string;                   // CEL condition that must hold
-  scanDepth?: number;              // integer 0–100; messages scanned for keywords; 4
-
-  // timing, in rounds (section 11.1)
-  once?: boolean;                  // activates at most once on a path
-  sticky?: number;                 // integer ≥ 1; stays active this many rounds after activating
-  cooldown?: number;               // integer ≥ 1; then can't activate for this many rounds
   chance?: number;                 // percent from 0 to 100, fractions allowed; 100
-
-  // competition
-  group?: string;                  // at most one entry per group of the same owner is active
-  weight?: number;                 // integer 1–1,000,000; odds among equal priority; 1
   priority?: number;               // integer 0–100; 50
-
   position?: "system" | "context";   // "context"
   depth?: number;                  // integer ≥ 0; inside the history instead (section 7.3)
-  knownBy?: string[];              // characters who know it; everyone
+  knownBy?: string[] | "everyone"; // audience (section 7.4)
   disabled?: boolean;
   ext?: Ext;
 }
@@ -339,32 +328,35 @@ interface Entry {
 | Owner | Applies |
 | --- | --- |
 | A world | while the world is in use |
-| A character | while the character is present, or a message is written for it |
+| A character | while the character is in the cast, even offstage |
 | A scenario | always |
 | A message (`session`) | from that message onward on its path (section 11.3) |
 
 ### 7.2 Activation
 
-- An entry **without `keywords` or `retrievable`** is always on, subject to `when`.
-- An entry **with `keywords`** activates when one appears in its **scanned text**: the last `scanDepth` messages on the path that aren't hidden and have content, each text part known to whoever the message being written is for (section 11.5), each scanned separately as its speaker's name, `: ` and its text as shown, or as its text alone when it has no speaker. In the scanned text every line break, `\r\n`, a lone `\r`, U+2028 and U+2029, is written as `\n`, so `\r`, U+2028 and U+2029 in a regex keyword match nothing.
+- An entry with neither `keywords` nor `retrievable` needs no trigger. Otherwise it needs a keyword match or, for a `retrievable` entry, retrieval by the app.
+- **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text. In the scanned text every line break, `\r\n`, a lone `\r`, U+2028 and U+2029, is written as `\n`.
 - **Matching.** Keywords match whole words, ignoring case: no letter, mark or number (Unicode categories L, M and N) comes right before or after a match, and case is compared by Unicode simple case folding. A keyword containing Han, Hiragana, Katakana, Hangul, Thai, Lao, Khmer, Myanmar or Tibetan characters matches anywhere. A keyword that is `/`, at least one character of any kind, line breaks included, then `/` and only letters `a`–`z` is a **regex keyword** (section 14), written `/pattern/flags`: its pattern is the text between the first and the last `/`, and its flags the letters after. It matches anywhere, and ignores case only with the flag `i`: `/dragons?/i`, `/\bKai\b/`.
-- An entry **with `retrievable`** activates on retrieval or a keyword match. Every rule below applies to it.
-- **`when`** narrows any kind. `hit("word")` checks the scanned text as keywords do, so `"when": "hit('glass') && !hit('guard')"` expresses AND and NOT; `hit('')` is false.
-- A **`disabled`** entry never activates.
-- An entry activates only when whoever the message being written is for knows it (section 7.4), so one it doesn't know never takes its group's place.
-- **Timing.** `once`, `sticky` and `cooldown` count from the messages that record the entry in `activated` (section 11.4), by their round (section 11.1). An entry recorded at a message of round *t* with `sticky` *s* stays active through round *t* + *s*, and with `cooldown` *c* can't activate again through round *t* + *s* + *c*, where *s* is 0 without `sticky`. `chance` is the percent probability that the entry activates when it otherwise would. An entry kept active by `sticky` stays active only while it applies (section 7.1) and whoever the message being written is for knows it (section 7.4); its `keywords`, `when` and `chance` aren't checked again. Timing follows an entry's reference (section 2.4), so a session entry that replaces another with the same ID, or is added again after `disabled` removed it, continues its `once`, `sticky` and `cooldown`.
-- **`group`** lets at most one entry of the same owner's group be active at a time, the one of highest `priority`, chosen by `weight` among equals, where an entry kept active by `sticky` wins against equals that aren't kept. When the chosen entry fails its `chance`, no entry of the group is active.
+- **`when`** narrows any kind. `hit("word")` checks the same scanned text as keywords, so `"when": "hit('glass') && !hit('guard')"` expresses AND and NOT. `hit('')` is false.
+- An entry activates only when it applies (sections 7.1 and 11.3), the character or narrator being written for knows it (section 7.4), and its condition, if any, holds. A `disabled` entry never activates.
+- **`chance`** gives the percent probability of activation when the entry otherwise would activate.
 - **`priority`** gives the author's order of preference when only some active entries fit. Higher numbers take precedence.
 
 ### 7.3 Placement
 
 - `"system"`: standing direction, such as tone, rules or an author's note.
 - `"context"` (default): what the model needs to know.
-- **`depth`** *d* places an entry inside the history, the messages on the path, with *d* of them after it: 0 is after the last, and a depth greater than the history places it before the first. An entry with `depth` has no `position`.
+- **`depth`** *d* places an entry inside the history, the messages on the path with content that aren't hidden, with *d* of them after it: 0 is after the last, and a depth greater than the history places it before the first. An entry with `depth` has no `position`.
 
 ### 7.4 Knowledge
 
-`knownBy` lists the characters who know an entry, and `narrator` in it names the narrator. Without it, everyone knows the entry; `["narrator"]` makes it narrator-only. In `characters` mode the narrator knows everything except content whose `knownBy` leaves it out; in `narrator` mode, where it writes every character's lines, it knows everything. Section 11.5 says who knows a message's parts, and nobody knows a hidden message's (section 11.4).
+- In either mode the narrator knows every character and entry, all state and all message parts except those of hidden messages (section 11.4).
+- By default, only the owner and narrator know a character's **entries**. Everyone knows scenario and world entries by default. Entries added by messages require `knownBy`.
+- **`knownBy`** is `"everyone"` or a list of IDs. Everyone includes all characters defined in the story and session, even outside the cast. A list replaces the character audience even for the owner. It never excludes the narrator. `["narrator"]` makes an entry narrator-only. Until a `spoiler` owner is revealed, other characters know its entries only if listed by ID.
+- A character's **profile** comprises its name, aliases, description, summary and cast notes. Until the character joins the cast, only the narrator knows it. In the cast, everyone knows it except that an unrevealed spoiler's profile stays between that character and the narrator. Examples and character variables stay between their owner and the narrator even after a reveal.
+- Everyone knows the premise, world and location descriptions, and scenario and world variables. Public cast lists omit unrevealed spoilers. An explicit substitution (section 9) shares its result with the audience of the surrounding text, even when it names a spoiler or gives a private value.
+
+Section 11.5 defines who knows a message part. Knowledge describes the fiction.
 
 ---
 
@@ -373,16 +365,20 @@ interface Entry {
 State is what a session tracks: a bell count, trust, an inventory, a phase. A variable declares its type, its valid values and who is meant to change it.
 
 ```ts
+type KeyValue = boolean | number | string | string[];  // integers, distinct nonempty strings in lists
+type Value = KeyValue | Record<string, KeyValue>;
+
 interface Variable {
   id: string;
   name?: string;                   // display name
-  type: "bool" | "int" | "string" | "enum" | "set";
-  values?: string[];               // distinct; enum and set only (below)
-  labels?: Record<string, string>; // display names for bool, enum and set values; bool uses only "true" and "false"
+  type: "bool" | "int" | "string" | "character" | "enum" | "set";
+  values?: string[];               // distinct, for enum and set
+  labels?: Record<string, string>; // display names for bool, character, enum and set values
   min?: number;                    // integers; int only
   max?: number;
-  initial?: Json;                  // the type's default
-  per?: "cast" | "*" | string[];   // one value per key; a list is distinct (section 8.3)
+  initial?: Value;                 // default by type
+  per?: "cast" | "*";              // one value per key (section 8.3)
+  initialFor?: Record<string, KeyValue>;  // overrides for individual cast members
   description: string;             // what it means and what moves it
   by?: ("player" | "model")[];     // distinct; default ["model"]
   maxStep?: number;                // integer ≥ 1; int only
@@ -394,64 +390,53 @@ interface Variable {
 
 ### 8.1 Declaring
 
-- **Types.** `bool`, `int` and `string` hold one JSON value. `enum` holds one of `values`, which it requires. `set` holds distinct strings: members of `values` when given, otherwise any strings. Only `enum` and `set` take `values`, and only `int` takes `min`, `max` and `maxStep`. `string` variables can't be `oneWay`.
+- **Types.** `bool`, `int` and `string` hold a boolean, an integer and text respectively. `character` holds a character or seat ID, or `""` for no one. `enum` holds one of `values`, which it requires. `set` holds distinct nonempty strings, drawn from `values` when given. Labels on a `bool` use the keys `"true"` and `"false"`.
 - **Bounds.** For an `int`, `min` MUST NOT exceed `max`.
-- **Defaults.** Without `initial`: `false`; `0` raised to `min` or lowered to `max`; `""`; the first of `values`; `[]`.
+- **Defaults.** Without `initial`, a `bool` starts as `false`, an `int` as `0` raised to `min` or lowered to `max`, a `string` or `character` as `""`, an `enum` as the first of `values`, and a `set` as `[]`.
 - **`by`** says who is meant to change the variable: `player`, the people playing, and `model`, a model's output. With `[]` only an opening is meant to set it.
-- **`maxStep`** limits the intended net change by the model in either direction in one message. For each `by: "model"` change, subtract the value just before it from the value just after it and sum the differences. Without `maxStep` there is no step limit.
-- **`oneWay`** means numbers only rise, a bool only turns true, a set only gains members, and an enum only moves later in `values`. `maxStep` and `oneWay` apply to each key of a keyed variable.
-- **Recorded changes apply as written** (section 8.6): no check compares them with `by`, `maxStep` or `oneWay`, which guide whoever records a change. An opening's `set` isn't held to these fields.
+- **`maxStep`** limits how far the model is meant to move an integer in either direction in one message. Without it there is no step limit. **`oneWay`** means numbers only rise, a bool only turns true, a set only gains members and an enum only moves later in `values`. Both apply per key for `per: "cast"`. Neither applies to whole maps.
+- `by`, `maxStep` and `oneWay` guide whoever records a change. No check compares an opening or a recorded value with them.
 
 ### 8.2 Ownership
 
-A variable belongs to the scenario, world or character that declares it. Text, conditions, openings and changes read and write it by its full name; its owner's own text and conditions may also use `own`.
+Scenarios and session messages refer to a variable by its full name, which depends on who declares it.
 
-| Declared by | Full name | In its owner's own text and conditions |
-| --- | --- | --- |
-| a scenario | `state.bell` | `state.bell` or `own.bell` |
-| a character or world | `state.kai.nerve` | `own.nerve` |
+| Declared by | Full name |
+| --- | --- |
+| a scenario | `state.bell` |
+| a character | `characters.kai.nerve` |
+| a world | `worlds.veyra.tide` |
 
-Roots made from a scenario's openings use `own` as the scenario does. Session entries have no `own`: in their text `{{own.…}}` is left as written (`UNKNOWN_MACRO`), and in their conditions `own` is a `CEL_ERROR`.
+Characters and worlds read only their own variables, as in `own.nerve`. This applies to their text and conditions. Cast notes and openings belong to the scenario. All owners can read the scene.
 
 ### 8.3 Keyed variables
 
-`per` makes a variable a map with one value per key, of any type.
-
-| `per` | Keys |
-| --- | --- |
-| `"cast"` | every cast character (section 11.2) |
-| a list, such as `["watch", "guild"]` | those keys |
-| `"*"` | any author ID other than `char` and `player`; keys appear when a change sets them, such as `"state.inventory.torch": 2` |
-
-- Read and change a key as `state.trust.kai`, or read it as `own.feelings.elena` in its owner's text and conditions. In CEL, look up a computed key with brackets: `state.trust[char]`, `own.feelings[player]`.
-- `initial` is one value for every key, or an object of values by key, with at least one member. In the object, `*` gives the value of every key it doesn't list, and without `*` those keys take the type's default; members for keys the variable doesn't have are ignored. For `"cast"`, whose keys depend on the scenario and session the variable is used in, a member is checked instead whenever it names a character of the story or session, as for `UNKNOWN_CHARACTER` (section 15.3), so its value can be `INVALID_VALUE` though the character is in no cast; a member that names no character is `UNKNOWN_CHARACTER`. Every key, a joiner's included, holds its initial value until a change sets it.
-- Keys of `"*"` maps start absent, and `"*"` takes no `initial`. For `min`, `max`, `maxStep` and `oneWay`, an absent key counts as the type's default (section 8.1), and a key whose normalized value is the default is removed; in CEL an absent key is absent, so test it with `has()` or `in`. Their keys are in code point order.
+- **`per: "cast"`** gives every character in the cast its own value. `initialFor` overrides `initial` by character or seat ID. Write one value at a time, as in `"state.trust.kai": 45`.
+- **`per: "*"`** holds a map, empty by default. Keys are nonempty strings without CR, LF, U+2028 or U+2029. `initial` and each write give the whole map, as in `"state.bag": {"silver chalice": 1, "rope": 0}`. Omitting a key removes it. A missing key reads as the type's default (section 8.1). An explicit zero is still a member.
+- Read a key by author ID after a dot, or in brackets with a quoted string, `char` or `player`, as in `state.trust.kai`, `state.trust[player]` and `state.bag['silver chalice']`. Use quoted keys for the literal names `char` and `player`. The dot forms `.char` and `.player` are invalid as keys.
 
 ### 8.4 The scene
 
-The scene is built-in state: `scene.location`, a location ID or `""`, and `scene.present`, the characters who are there, kept in cast order (section 8.6). Characters who aren't present are offstage.
+The scene is built-in state:
+
+| Name | Value |
+| --- | --- |
+| `scene.location` | A location ID, or `""` |
+| `scene.present` | The characters who are there. The others are offstage |
+| `scene.players` | The characters people play, in order |
 
 ### 8.5 State keys and values
 
-Opening `set` and recorded changes write state by state key:
+An opening or message writes absolute values in `set`. A **state key** is a scene name or a variable's full name (section 8.2), followed for `per: "cast"` by a dot and a character or seat ID. Scene lists hold distinct IDs in the order written.
 
-- **State keys** are full names (section 8.2), followed by a key for keyed variables: `state.bell`, `state.trust.kai`, `state.kai.nerve`, `state.kai.feelings.elena`, and `scene.location` and `scene.present`.
-- **Values** are absolute.
-- **Validity.** A state key is valid when it is `scene.location` or `scene.present`, or names a variable in use and, for a keyed variable, a key the variable allows. In an opening's `set`, a `"cast"` variable also allows the character of each cast member marked `player` (section 6.3); this doesn't extend to changes, including the one a root records from the opening (section 11.1). A value is valid when it has the variable's type, uses only listed members, is an integer within ±(2^53 − 1) for `int`, and is within the value limits of section 14; a change that leaves a `"*"` map with more than 256 keys is invalid too. Explicit `int` values in `initial` and in an opening's `set` must be within `min` and `max`. Recorded integers outside those bounds and sets with duplicate members are valid and normalized (section 8.6). `scene.location` is a location ID of the story or session, or `""`; `scene.present` is a list of strings (section 8.6).
+- An opening may set `scene.location`, `scene.present` and variables of its scenario or of any story character or world. It can name a character or seat even before it joins the cast.
+- Authored values in `initial`, `initialFor` and openings must match the declaration, including the type of every map value, `values`, `min` and `max`. All state values, recorded ones included, obey the value limits of section 14.
 
 ### 8.6 State at a message
 
-The state at a message is computed by applying, in order:
-
-1. every variable's initial value; no location; the cast present except for `spoiler` members (section 6.1) and joiners (section 11.2);
-2. the `changes` of every message on the path from the root to that message, in path order, and within a message in array order.
-
-Initial and recorded values are normalized:
-
-- *a.* A set loses duplicates, keeping each member's first occurrence; a set with `values` is then ordered as declared, and one without keeps that order. `scene.present` loses duplicates and IDs that name no cast character, and is ordered by cast order.
-- *b.* An `int` is raised to `min`, then lowered to `max`.
-
-Recorded changes are never recomputed: the state of a session doesn't depend on how its changes were produced.
+- **Starting state.** Start with the variables in use at their declared starting values, `scene.location` as `""`, `scene.players` as the characters people play in order and `scene.present` as the cast in order except for `spoiler` members. With no players the seats and reserved roles are vacant.
+- **At a message**, take the path through that message. The scene starts with the root's recorded lists and location. Each state key in use has the last compatible value written to it on the path, otherwise its starting value in the story and session being read. A `"cast"` key comes into use with its character. A write made before the key came into use still counts.
+- **Compatibility** requires the right shape and JSON type. Booleans, integers, strings (including `character` and `enum`) and lists of strings are distinct. A whole map must be an object with every member of the right type. Ignore an incompatible write as a whole. Keep compatible values as written, including set order, even outside today's bounds or choices. Never reapply an opening on replay.
 
 ---
 
@@ -463,25 +448,23 @@ Macros are the only substitution in text.
 | --- | --- |
 | `{{char}}` | The name of the character the text belongs to (below) |
 | `{{player}}` | The name of the player's character being answered (below) |
-| `{{state.<path>}}`, `{{own.<path>}}` | A state value, the path being author IDs, `char` and `player` joined by `.`, e.g. `{{state.bell}}`, `{{own.nerve}}`, `{{state.trust.char}}` |
-| `{{scene.location}}`, `{{scene.present}}` | The current location, or the characters present |
-| `{{pick::<a>::<b>…}}` | One of the options, chosen at random each time the text resolves, or once in a root (section 11.1) |
+| `{{<name>}}` | A state value, as in `{{state.bell}}`, `{{own.nerve}}`, `{{characters.kai.nerve}}`, `{{state.trust[char]}}` or `{{scene.present}}` |
+| `{{pick::<a>::<b>…}}` | One of the options, chosen at random each time the text resolves, including when writing a root (section 11.1) |
 | `{{// <comment>}}` | Nothing; a note for authors |
 
 - **`{{char}}`** is:
-  - in a message part, the part's `speaker`; without one, it is left as written;
-  - in a character's other text, that character;
-  - in a cast member's `notes`, its character, or the character filling its seat;
-  - in other text, the character the message being written is for, or the scenario's `narratorName` when it is for the narrator; with no message being written, it is left as written.
-- **`{{player}}`** is the speaker of the first speaking part in the latest player message on the path that has a speaking part, else the first player's character; with neither, it is left as written.
-- In a state path, a `char` or `player` segment after the variable's name means the same character as the macro. When that is no character, the segment names no key, so the macro renders as nothing.
-- **Rendering.** A value with a label renders as its label, a string that is a character ID as that character's name, else one that is a location ID as that location's name. Numbers render as decimal integers, booleans as `true` or `false`, lists as items joined by `, ` (an empty list as nothing), and maps as `Name: value` pairs joined by `, `, each item and value rendered as above, with keys that are character IDs shown by name and other keys with underscores as spaces. Map keys render in the order of `per`: cast order for `"cast"`, list order for a list, and code point order for `"*"`. `{{scene.location}}` always renders as its location's name. A substituted value is never scanned for macros again.
-- **Parsing** is one left-to-right scan. At each `{{`, the longest form in the table, with no spaces outside comments and options, is a macro; otherwise the first `{` is kept and scanning resumes at the next character. A comment runs from `{{//` to the next `}}`. A pick ends at the first `}}`, and its options, split at each `::` from the left, are at least two, none empty. `\{{` produces a literal `{{`, and `\\` a literal `\`.
-- **Unresolved.** A `{{` that starts no macro is left as written, and is `UNKNOWN_MACRO` when the text from it to the next `}}` holds no macro the scan finds, such as `{{unknown}}`, and isn't when no `}}` follows. In `{{{char}}` and `{{a{{char}}` the scan finds `{{char}}`, so they aren't. A macro naming a variable that isn't declared, as section 10.2 counts declarations, is also left as written (`UNKNOWN_MACRO`); an absent key of a declared variable, a path below a value that isn't a map, or a variable whose owner isn't in use renders as nothing.
-- **Which state.** Macros in a message resolve at that message: against its state, with `{{player}}` from the path to it. Elsewhere they resolve at the evaluation point (section 10.1), or, with no message being written, at the session's head, or at the initial state (section 8.6) when there is no head.
-- **Where.** Macros resolve in descriptions, summaries, dialogue examples, premises, briefings, notes, entry texts, variable descriptions, openings' `content` and the roots made from it, and image `alt`, in the story and in a session's characters, worlds and entries. Player and model messages are used as written, and so is every other string, such as names, aliases, titles, labels, taglines, warnings, keywords, `boundaries` and expressions.
+  - in an opening's part, the character speaking it, if any,
+  - in a character's text, that character,
+  - in cast notes, the character or the seat's occupant,
+  - elsewhere, the character being written for, or the scenario's `narratorName` when writing for the narrator.
+- **`{{player}}`** is the `char` of the latest player message with content on the path whose `char` is in the current `scene.players`, otherwise its first member. Part speakers have no bearing on it. When either macro names no one, leave it as written.
+- **State names** are scene names (section 8.4) and the variables available to the text's owner (section 8.2). A keyed variable may include a key (section 8.3). In brackets, `char` and `player` mean the corresponding character IDs. Without a character the lookup renders as nothing. A quoted key is in single or double quotes on one line. Escape the enclosing quote and backslash with a backslash. The other quote may also be escaped. Inside the quotes `}}` and `::` are ordinary text.
+- **Rendering.** A label takes precedence. Otherwise a `character` value, a cast key and the IDs in the scene render as names (section 11.2). Other strings and inventory keys render literally. Integers render in decimal and booleans as `true` or `false`. Join list items or map pairs with `, `, rendering a pair as `Key: value`. Use cast order for `"cast"` and code point order for `"*"`. Empty collections render as nothing. Never scan a substituted value again.
+- **Parsing** is one left-to-right scan. At each `{{`, the longest form in the table, with no spaces outside comments, quoted keys and options, is a macro; otherwise the first `{` is kept and scanning resumes at the next character. A comment runs from `{{//` to the next `}}`. A pick ends at the first `}}`, and its options, split at each `::` from the left, are at least two, none empty. `\{{` produces a literal `{{`, and `\\` a literal `\`.
+- **Unresolved.** A `{{` that starts no macro is left as written, and is `UNKNOWN_MACRO` when the text from it to the next `}}` holds no macro the scan finds, such as `{{unknown}}`, and isn't when no `}}` follows. In `{{{char}}` and `{{a{{char}}` the scan finds `{{char}}`, so they aren't. A macro naming an undeclared variable or a variable its owner cannot read (section 8.2) is also left as written (`UNKNOWN_MACRO`). Check declarations in the document containing the text. A declared variable outside use, including one lost when a header replaces its owner, renders as nothing. So does a missing cast key or a path below a scalar. For a missing inventory key use section 8.3.
+- **Which state.** Resolve an opening at its root, after starting choices (section 11.1). Elsewhere use the evaluation point (section 10.1).
+- **Where.** Macros resolve in descriptions, summaries, dialogue examples, premises, briefings, cast notes, entry texts, variable descriptions and openings' `content`, including image `alt`. This includes a session header's characters and worlds. Every other string is literal, including the header's `note` and all message text, even a saved opening or an entry added by a message.
 - **Escaping.** When copying a player's or model's words into text where macros resolve, a writer MUST preserve those words literally after resolution.
-- **Stored text keeps its macros**, except picks in roots (section 11.1). They resolve when text is shown or sent.
 
 ---
 
@@ -491,43 +474,44 @@ Conditions (`when`) use the Common Expression Language (CEL): small, sandboxed a
 
 ### 10.1 Environment
 
-A condition is evaluated at its **evaluation point**: the parent of the message being written.
+The **evaluation point** is the parent of the message being written, or the starting state before a root. When no message is being written use the session's head, or the starting state with no players if there is no head.
 
 | Name | Value |
 | --- | --- |
-| `state.<id>` | Each scenario variable at the evaluation point: `bool`, `int`, `string` and `enum` (string), `set` (list of strings); keyed variables are maps |
-| `state.<owner>.<id>` | Each variable of a character or world in use |
-| `own.<id>` | The variables of the expression's owner (section 8.2) |
-| `scene.location`, `scene.present` | The scene |
-| `scene.within` | The current location, then its ancestors, innermost first; `[]` with no location |
+| `state.<id>`, `characters.<id>.<id>`, `worlds.<id>.<id>` | A scenario, character or world variable at the evaluation point. A `character` or `enum` is a string, a `set` a list of strings and a keyed variable a map |
+| `own.<id>` | A variable of the character or world that owns the expression (section 8.2) |
+| `scene.location`, `scene.present`, `scene.players` | The scene |
+| `scene.within` | The location ID then its ancestors, innermost first. Stop before a repeated ID or after an unknown one. With no location use `[]` |
 | `round` | Rounds so far (section 11.1) |
-| `elapsed` | Whole seconds between the evaluation point's `at` and its parent's, rounded down; 0 if either is missing or the gap is negative |
-| `hour`, `weekday` | The local hour (0–23) and ISO weekday (1–7) of the evaluation point's `at`, at its offset; −1 if it has no `at` |
+| `elapsed` | Whole seconds, rounded down, from the last message with content before the latest turn to the first player message with content in that turn. Absent for a negative interval |
+| `hour`, `weekday` | The local hour (0–23) and ISO weekday (1–7) of the latest player message with content, at its recorded offset |
 | `opening` | The path's opening ID, or `""` |
 | `scenario` | The scenario being played |
 | `char` | In a character's entry, that character's ID. Elsewhere, the ID of the character the message is written for, or `""` for the narrator (section 6.2) |
 | `player` | The ID of the player's character `{{player}}` means, or `""` |
 | `self` | The owner of the expression: a character, world or scenario ID, or `session` |
-| `players` | The players' character IDs, in the order `players` lists them |
 | `hit(keyword)` | Whether `keyword` matches the entry's scanned text, as keywords do (section 7.2) |
+
+Time values are absent if any message or timestamp they need is missing.
 
 ```text
 state.bell >= 10 && scene.location == 'vault'
 char in scene.present && own.nerve >= 2
 'manor' in scene.within && round > 5
 'rope' in state.inventory || hit('rope')
-state.trust[char] >= 80 && hour >= 0 && hour < 6
+state.trust[char] >= 80 && hour < 6
 ```
 
 ### 10.2 Rules
 
-- Every expression type-checks: `state` against the scenario's variables and the variables of every character and world of the story and, for a session's expressions, the session, and `own` against the expression owner's. A story is checked once for each scenario, with the expressions in use in it (section 6.4), and a session's characters, worlds and entries with its scenario; an expression in use in no scenario is checked once, against no scenario variables.
+- Type-check each expression in its owner's scope (section 8.2). A scenario can name any variable it declares and any variable of a story character or world, even outside use. A character or world can read only its own variables. All have access to the scene.
+- Entries added by messages use scenario scope, including the session's characters and worlds. Check the session independently. For a variable whose declaration depends on the story, defer checks that need its type until evaluation (section 11.6).
 - Conditions have type `bool`.
 - Evaluation follows the CEL language definition, including its errors, such as integer overflow and division by zero. A runtime error makes a condition false; `&&` and `||` absorb an error when their other operand decides the result.
-- `state`, `state.<owner>`, `own` and `scene` are only selected from, as in `state.bell`: never indexed by computed strings or used as values. Keyed variables are maps, indexed with brackets (section 8.3); selecting `char` or `player` from one, as in `state.trust.char`, is a `CEL_ERROR`, since `state.trust[char]` is meant.
+- `state`, `characters`, `worlds`, their owner namespaces, `own` and `scene` are only selected from, as in `state.bell`: never indexed by computed strings or used as values. Keyed variables are maps (section 8.3); selecting `char` or `player` from one, as in `state.trust.char`, is a `CEL_ERROR`, since `state.trust[char]` is meant.
 - Expressions use only `bool`, `int`, `string`, list and map values, list literals hold values of one type, and map literals keys of one type and values of one type. `double`, `bytes`, `uint` and `null` literals and type names used as values are a `CEL_ERROR`.
 - Expressions may use CEL's operators, `?:` included. The only functions and macros are `size`, `has`, `contains`, `startsWith`, `endsWith` and `hit()`, which takes a string literal keyword.
-- Selecting an absent value, such as a variable whose owner isn't in use or an absent key, is a runtime error. `has()` of such a selection is true exactly when selecting it isn't a runtime error, whatever the value, and is never an error itself.
+- Reading an absent value, such as a variable outside use, an absent cast key or an unavailable time, is a runtime error. A missing key in a `"*"` map instead reads as the type's default. `has()` and `in` test actual membership, so a missing key differs from an explicit zero. `has()` of an absent selection is false.
 - An expression that breaks any of these rules is a `CEL_ERROR`, and so is a `hit()` keyword that is a regex but isn't valid (section 14).
 
 ---
@@ -536,87 +520,90 @@ state.trust[char] >= 80 && hour >= 0 && hour < 6
 
 ## 11. Session format
 
-A **session** is a scenario as people play it, every branch included. It is a JSON Lines file: a header line, then one message per line. Messages form a forest: each opening tried, and each first message a player writes without one, is a root; alternative replies and branches are siblings, and a message's **path** runs from its root down to it. Lines end with `\n` or `\r\n`, the last line may end without one, and no line is empty.
+A **session** is a scenario as people play it, every branch included. It is a JSON Lines file: a header line, then one message per line. Messages form a forest: each opening tried, and each first message written without one, is a root; alternative replies and branches are siblings, and a message's **path** runs from its root down to it. Lines end with `\n` or `\r\n`, the last line may end without one, and no line is empty.
 
 ```ts
 interface SessionHeader {
   $schema?: string;
-  troupe: string;
+  troupe: string;                  // spec version (section 13)
   kind: "session";
+  id: string;                      // stable across edits and copies of the session
   name?: string;                   // the session's title, for people, not models
-  story?: string;                  // the story's id; inside a package, the session's story is story.json
-  boundaries?: Boundaries;         // the players' lines and veils
+  story?: StoryRef;                // the story it is played from
   scenario: string;                // scenario ID
-  characters?: Character[];        // players' and joiners' (section 11.2)
-  players?: string[];              // the players' characters, distinct, in order (section 11.2)
-  worlds?: World[];                // worlds added to the session
-  head?: string;                   // the last message on the current path; the last message line
+  note?: string;                   // direction for the entire session
+  characters?: Character[];        // the players' own, and any others the session adds (section 11.2)
+  worlds?: World[];                // worlds the session adds
+  head?: string;                   // the last message on the current path; default the last message line
   ext?: Ext;
 }
 
-interface Boundaries {
-  lines?: string[];                // never depict
-  veils?: string[];                // may happen, but only offscreen
-  ext?: Ext;
+interface StoryRef {
+  id?: string;
+  name?: string;
+  version?: string;
 }
 
 interface Message {
-  id: string;
+  id: string;                      // unique within the session
   parent?: string;                 // absent on roots
-  opening?: string;                // on roots made from an opening, which are system messages
-  from: "player" | "model" | "system";
-  char?: string;                   // model messages only: the character it was written for; absent for the narrator
-  content: Part[];                 // empty only for a records-only message (section 11.4)
-  at?: string;                     // when the message was written
-  changes?: Change[];
-  activated?: string[];            // the entries that reached the model for it, as distinct references (section 11.4)
+  from: "player" | "model" | "system";   // system: neither, such as an opening, a dice roll or an edit to state
+  char?: string;                   // the character speaking by default, including a player's
+  opening?: string;                // on the root made from an opening, which is a system message
+  content?: Part[];
+  at?: string;                     // when written, with the local offset
+  set?: Record<string, Value>;     // state key → new value (section 8.5)
   entries?: Entry[];               // entries added from here on (section 11.3)
-  hidden?: boolean;
+  drop?: string[];                 // entries that stop applying from here on, as distinct references (sections 2.4, 11.3)
+  hidden?: boolean;                // left out of what models know (section 11.4)
   ext?: Ext;
 }
 
-type Part =                         // no speaker = narration
-  | { type?: "text"; text: string; speaker?: string; knownBy?: string[]; ext?: Ext }
-  | { type: "image"; src: string; alt?: string; speaker?: string; knownBy?: string[]; ext?: Ext };
-
-interface Change {
-  by: "opening" | "player" | "model";   // an opening's start; the people playing; a model's output
-  set: Record<string, Json>;       // state key → new value; at least one
-  ext?: Ext;
-}
+type Part =                        // speaker: a character ID, or "narrator"; default the message's char
+  | { type?: "text"; text: string; speaker?: string; knownBy?: string[] | "everyone"; ext?: Ext }
+  | { type: "image"; src: string; alt?: string; speaker?: string; knownBy?: string[] | "everyone"; ext?: Ext };
 ```
+
+A `StoryRef` contains at least one field. The header's `note` gives direction such as limits or style on every branch. It is outside character knowledge.
 
 ### 11.1 Messages
 
-- Every `parent` names a message on an earlier line.
-- A **root** is a system message made from an opening, or a player message. Every other system message is records-only (section 11.4).
-- A root made from an opening has `opening` set, and:
-  - holds the opening's `content` as written, with each `{{pick}}` replaced by the option chosen, escaped as literal text (section 9), or no content when the opening has none;
-  - records the opening's `set`, if any, as its first change, `by: "opening"`. For each cast member marked `player` that `players` doesn't list, it leaves out that character's variables and its key of `"cast"` variables. If the opening sets `scene.present`, the root adds all players' characters except those marked `spoiler`. When no state key is left, it records no change. No other change is `by: "opening"`.
-- Players may choose starting values for variables whose `by` includes `player`. The root records the choices as a `by: "player"` change after any opening change. Opening text resolves against the resulting state (section 9).
-- **Rounds** count player messages on a path: a message's round is the number of player messages from the root to it, inclusive, and a message being written has its parent's.
+- Every `parent` names a message on an earlier line. A message has at least one of `content`, `set`, `entries` and `drop`.
+- **Roots.** A root records the whole scene (section 8.4) and the values explicitly set at the start, including keys not yet in use. Apply the opening's `set` to the starting state (section 8.6), followed by player choices for variables whose `by` includes `player` and finally any changes made by the message itself. Record only the final value of each written key. Untouched variable defaults need no record.
+- **Openings.** An opening makes a system root with its `opening` ID and no `char`. If the opening sets `scene.present`, omit seats and reserved roles not filled by the initial players, then append missing players in player order except for `spoiler` members. Omit parts spoken by vacant seats or unclaimed roles. Resolve the remaining text and image descriptions once against the final root state. Preserve the other fields. Keep empty `text`, omit empty `alt` and omit `content` when no parts remain. A writer MUST fail if the result exceeds a limit, without saving a partial message.
+- **Speakers.** A part uses its own `speaker` if present, otherwise the message's `char`. An explicit `narrator` or the absence of both means narration.
+- **Rounds** count player turns on a path. The first player message with content starts round 1. Each subsequent player message with content starts a new round if a model message with content intervened. System messages and messages without content never divide turns. Before the first turn the round is 0. A message counts its own turn. A condition for a reply sees the parent's round.
 
 ### 11.2 Players and cast
 
-- `players` lists, in order, every character a person plays:
-  - a header character, which fills the next seat without a character, or a new seat after the scenario cast when none is left;
-  - a cast character, which a person plays instead of a model, such as one marked `player`.
-- The session's **cast** is the scenario cast with its seats filled, then the new seats, then the **joiners**: header `characters` that aren't players, who join or appear during the session.
-- Header characters and `players` hold for the whole session, on every branch; who is present is recorded on each path (section 8.4).
+- `scene.players` names the characters people play, in order. A player can bring a character in the header, claim a reserved role or take over an ordinary character. Playing a character and being present are independent.
+- Keep scenario order, omitting vacant seats and unclaimed roles. A header character fills the seat with its ID the first time the path puts it in `scene.players` or `scene.present`. Only `scene.players` claims a reserved role. Initial players take their places before an opening sets presence or supplies speech.
+- Append characters outside the scenario cast when either list first names them, in list order, players first within a message. An ID with no character definition stays in the recorded scene but adds no cast member. Neither a part's speaker nor a message's `char` adds anyone. Once in the cast, a character stays on that path even after leaving both lists.
+- A vacant seat or unclaimed role renders as its ID. So does a header character outside the cast. A later appearance, including on another branch, cannot supply a name earlier.
+- Writers MUST use fresh IDs unless filling a seat or deliberately replacing a definition. A header character or world replaces the story definition of the same kind and ID in full. After world replacement, header locations replace story locations by ID across all remaining worlds.
 
 ### 11.3 Session entries
 
-A message may add entries, owned by `session`. They apply from that message onward on its path, so they belong to their branch. A later message's entry with the same ID replaces it from there on, and `disabled: true` removes it.
+Each message updates the entries on its path, starting at that message.
 
-### 11.4 Other message fields
+1. `drop` ends the named entries (section 2.4), even when an owner is outside the cast or an entry is inactive.
+2. `entries` adds entries owned by `session`, in the order given. Adding an ID again replaces the previous entry. Session entries are in order of last addition, so a replacement goes last.
 
-- **`activated`** lists, on a model message, the entries that reached the model for it, retrieved ones included. An entry whose text renders as nothing or only whitespace (section 9) reaches nothing and isn't listed. An entry kept active by `sticky` isn't listed again. It names entries in use at the message's evaluation point (section 10.1): not those its own `entries` add, but still those they remove. It may name a `disabled` story entry, but not a session entry removed by then (section 11.3), which is no longer in use.
-- **`hidden`** messages stay on the path and count for changes, activations, rounds and `{{player}}`, but no character or the narrator knows their parts.
-- **Records-only messages.** A system message with empty `content` is a root made from an opening without `content`, or carries `changes`, such as a player's edits to state. It has no `activated` or `char`, and has `entries` only on a root.
+### 11.4 Hidden messages
+
+A `hidden` message stays on the path and counts for state, entries, turns, time and `{{player}}`. It is omitted from history (section 7.3). Nobody, including its speakers and the narrator, knows its parts.
 
 ### 11.5 Knowledge
 
-A message part is known by its speaker, by the characters present after its message's changes and, except on a root, by those present before them: the **witness rule**. A part's `knownBy` replaces this with exactly the listed characters. The narrator knows parts as it knows entries (section 7.4). Knowledge is about characters; secrets between the people playing are out of scope.
+Except on a hidden message, a part is known to its speaker, the narrator and its witnesses. By default the witnesses are the characters in `scene.present` after the message's `set`. A part's `knownBy` replaces only the witnesses (section 7.4).
+
+### 11.6 A session and its story
+
+A session stands on its own. Its optional `story` records the story's ID, name and version as available when last played. An ID identifies a story across edits. Bundle the exact story to retain its defaults.
+
+- Read even a session whose scenario or opening is missing. With no scenario, start with an empty scenario cast, no scenario variables or entries and only the header's worlds in use. An unknown ID renders as written.
+- Keep all recorded writes, even for absent variables or incompatible values (section 8.6). Dropping an absent entry has no effect.
+- A condition that no longer type-checks against the supplied story is false, including one that names a missing variable.
 
 ---
 
@@ -638,7 +625,7 @@ A story's `cover`, a character's `avatar`, a location's `image` and an image par
 
 ### 12.3 Packages
 
-- `story.json` is at the root. Sessions are stored under `sessions/` with the `.troupe-session.jsonl` extension. Every path the story or sessions reference is a file of the package. A package may also hold files nothing in this document references, such as files an extension uses (section 13), and a writer that rewrites a package keeps them, other than those of extensions it implements.
+- `story.json` is at the root. When both a session's `story.id` and the packaged story's `id` are present, they MUST agree. Sessions are stored under `sessions/` with the `.troupe-session.jsonl` extension. Every path the story or sessions reference is a file of the package. A package may also hold files nothing in this document references, such as files an extension uses (section 13), and a writer that rewrites a package keeps them, other than those of extensions it implements.
 - Every file of the package anywhere under `sessions/`, subfolders included, with that extension is a session of the package. The package's files have paths matching `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`, with segments of at most 255 bytes. Every other entry, such as a directory (a name ending in `/`) or a file an archiver adds, isn't part of the package.
 - No ZIP entry has an absolute path, a `..` segment or a backslash, is a symbolic link, is encrypted, uses a compression method other than store and deflate, or has data that doesn't decompress to its recorded size and CRC-32. Compared ASCII case-insensitively, no two entry names are equal, and none followed by `/` starts another, so `a` can't be beside `A`, `A/` or `A/b`.
 
@@ -654,7 +641,7 @@ A story's `cover`, a character's `avatar`, a location's `image` and an image par
 
 ## 14. Security and limits
 
-Anyone with a file can read all of it, including spoilers and every branch of a session. External links in Markdown are for people. Readers MUST NOT fetch external resources to read a story or session, including resources referenced in Markdown or raw HTML.
+Anyone with a file can read all of it, including spoilers, the session note and every branch. External links in Markdown are for people. Readers MUST NOT fetch external resources to read a story or session, including resources referenced in Markdown or raw HTML.
 
 - **Regexes.** A regex keyword is valid when its flags are distinct, from `i` (ignore case), `m` (`^` and `$` also match at line breaks) and `s` (`.` also matches line breaks), and its pattern is built only from:
   - characters, including `\t`, `\n`, `\r`, `\f` and `\v`, with a `\` before any of ``^$\.*+?()[]{}|/`` that stands for itself; in a class, only `\`, `[`, `]` and a `-` that isn't first or last need it, though the others and `-` may have it;
@@ -677,8 +664,8 @@ Anyone with a file can read all of it, including spoilers and every branch of a 
 | Session entry IDs on a path | 10,000 |
 | One CEL expression | 4 KiB |
 | Members of a scenario's `cast`, and separately the characters a session adds | 256 |
-| A string in a state value, a set's member included, in UTF-8 | 4 KiB |
-| Distinct members of a set value, or keys of a `"*"` map after a change | 256 |
+| A string in a state value, including a set member or inventory key, in UTF-8 | 4 KiB |
+| Members of a set value or keys of a `"*"` map | 256 |
 
 The last two are **value limits**: a value past them is invalid (section 8.5).
 
@@ -701,7 +688,7 @@ From 1.0, a reader also accepts the conforming files of older minor versions (se
 
 ### 15.3 Checks
 
-Each check has a code, for validators to report it with. A story's references resolve within the story, and a session's within the session and its story. Every check runs on the document as written, so one value can fail several. Each story, and each session's header line, is read first: one that isn't I-JSON within the JSON nesting depth, or whose story or session is over its size in bytes (section 14), is `UNREADABLE` alone. One whose `troupe` is then a version section 13 doesn't accept is `UNSUPPORTED_VERSION`, and nothing else in it is judged: not its `kind`, its other limits or the paths it references, nor a session's later lines. A package is judged by its ZIP limits and section 12.3 as well, and each of its documents as above; an entry that breaks section 12.3, such as a symbolic link or either of two entries named `a` and `A` or `A/b`, is no document. An input that is `UNREADABLE` or `UNSUPPORTED_VERSION`, a whole file or package, is reported with those codes only. Otherwise, a session whose `scenario` is missing or names no scenario is reported with `UNKNOWN_SCENARIO`, `SCHEMA` and `UNKNOWN_FIELD` only; its story is checked as usual.
+Each check has a code, for validators to report it with. Check a story and a session independently. A session can refer to objects absent from the story (section 11.6). Every check runs on the document as written, so one value can fail several. Each story, and each session's header line, is read first: one that isn't I-JSON within the JSON nesting depth, or whose story or session is over its size in bytes (section 14), is `UNREADABLE` alone. One whose `troupe` is then a version section 13 doesn't accept is `UNSUPPORTED_VERSION`, and nothing else in it is judged: not its `kind`, its other limits or the paths it references, nor a session's later lines. A package is judged by its ZIP limits and section 12.3 as well, and each of its documents as above; an entry that breaks section 12.3, such as a symbolic link or either of two entries named `a` and `A` or `A/b`, is no document. An input that is `UNREADABLE` or `UNSUPPORTED_VERSION`, a whole file or package, is reported with those codes only.
 
 | Code | Check |
 | --- | --- |
@@ -710,16 +697,12 @@ Each check has a code, for validators to report it with. A story's references re
 | `SCHEMA` | The document validates against its schema, with `format` asserted, apart from unknown properties (section 13) |
 | `UNKNOWN_FIELD` | Every property is one this document defines (section 13) |
 | `DUPLICATE_ID` | IDs are unique as section 2.3 requires |
-| `UNKNOWN_SCENARIO` | The header's `scenario` names a scenario; a missing `scenario`, or one that isn't a string, is only `SCHEMA` |
-| `UNKNOWN_CHARACTER` | Cast members name story characters; `knownBy` (where `narrator` is also allowed), speakers, example speakers (or `char`, `player`), message `char`, members of `scene.present` values and members other than `*` of `"cast"` variables' `initial` objects name characters in the story or session |
+| `UNKNOWN_CHARACTER` | In a story, `character` in the cast names a story character. Character references in `knownBy`, speakers, examples, `scene.present`, `initialFor` keys and `character` values name story characters or seats, including the default seat. This excludes `narrator` in audiences and parts, `char` and `player` in examples and the empty character value |
 | `UNKNOWN_WORLD` | `scenario.worlds` names story worlds |
-| `UNKNOWN_LOCATION` | `scene.location` values and `parent` name locations, without cycles |
-| `UNKNOWN_OPENING` | A root's `opening` exists |
-| `UNKNOWN_ENTRY` | `activated` names entries in use at its message's evaluation point, `disabled` story entries included (section 11.4) |
-| `UNKNOWN_STATE_KEY` | State keys in openings and changes are valid (section 8.5) |
-| `INVALID_VALUE` | Variable bounds (section 8.1), initial values and values of valid state keys in openings and recorded changes (section 8.5) are valid for their variables; unknown locations and characters in values are reported only as `UNKNOWN_LOCATION` and `UNKNOWN_CHARACTER` |
+| `UNKNOWN_LOCATION` | In a story, nonempty opening locations and location parents name story locations. Locations have no parent cycles within the story or within a session header |
+| `UNKNOWN_STATE_KEY` | An opening's state keys are valid (section 8.5) |
+| `INVALID_VALUE` | Variable bounds, initial values, per-character overrides and opening values for valid state keys satisfy sections 8.1 and 8.5. Recorded values meet section 14's value limits. Report unknown location or character values only under their own codes |
 | `UNKNOWN_MESSAGE` | `parent` names a message on an earlier line, and the header's `head` names a message |
-| `INVALID_PLAYER` | `players` names header characters or cast members |
 | `CEL_ERROR` | Every expression parses, type-checks and follows section 10.2 |
 | `REGEX_ERROR` | Every regex keyword in `keywords` is valid (section 14) |
 | `UNKNOWN_MACRO` | In text where macros resolve, macros are valid and name declared variables (section 9) |
@@ -728,7 +711,7 @@ Each check has a code, for validators to report it with. A story's references re
 
 ## Appendix A: JSON Schemas
 
-The JSON Schema 2020-12 files are normative for structure. Each `$id` names the schema and its minor version, and is where the schema is published, such as `https://docs.troupes.ai/schema/0.15/story.schema.json`.
+The JSON Schema 2020-12 files are normative for structure. Each `$id` names the schema and its minor version, and is where the schema is published, such as `https://docs.troupes.ai/schema/0.16/story.schema.json`.
 
 | File | Validates |
 | --- | --- |
@@ -742,11 +725,11 @@ The JSON Schema 2020-12 files are normative for structure. Each `$id` names the 
 
 ### B.1 A companion with lore
 
-A starship engineer with lore that keywords activate, a style rule, a secret, two written openings, and a third the model writes.
+A starship engineer with lore, a style rule, a secret and three openings. The third sets up a scene for the model to write.
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [
     {
@@ -755,9 +738,9 @@ A starship engineer with lore that keywords activate, a style rule, a secret, tw
       "description": "A sarcastic starship engineer who talks to engines more kindly than to people.",
       "entries": [
         { "id": "style", "position": "system", "text": "Write Mira's replies in first person, short and dry." },
-        { "id": "ship", "keywords": ["Kestrel", "ship"], "text": "The Kestrel is a patched-up freighter Mira has kept flying for nine years." },
+        { "id": "ship", "knownBy": "everyone", "keywords": ["Kestrel", "ship"], "text": "The Kestrel is a patched-up freighter Mira has kept flying for nine years." },
         { "id": "sister", "keywords": ["sister", "Juna"], "text": "Mira's sister Juna went missing near the Veil two years ago." },
-        { "id": "debt", "knownBy": ["mira"], "text": "Mira owes the Corvane syndicate more than the Kestrel is worth." }
+        { "id": "debt", "text": "Mira owes the Corvane syndicate more than the Kestrel is worth." }
       ]
     }
   ],
@@ -783,8 +766,8 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 
 ```json
 {
-  "$schema": "https://docs.troupes.ai/schema/0.15/story.schema.json",
-  "troupe": "0.15",
+  "$schema": "https://docs.troupes.ai/schema/0.16/story.schema.json",
+  "troupe": "0.16",
   "kind": "story",
   "id": "4b7d2c1e-9a3f-4e8b-b6d0-2f5a8c9e1d37",
   "name": "The Lantern Heist",
@@ -811,8 +794,14 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
           { "speaker": "char", "text": "Three doors, two guards, one chance. No." }
         ]
       ],
+      "variables": [
+        {
+          "id": "key_revealed", "type": "bool", "oneWay": true,
+          "description": "Elena has told the crew she has the vault's master key."
+        }
+      ],
       "entries": [
-        { "id": "master_key", "knownBy": ["elena"], "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
+        { "id": "master_key", "text": "Elena still has the surveyor's master key to the Duke's vault, and hasn't told anyone." }
       ],
       "avatar": "elena.webp"
     },
@@ -825,12 +814,16 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
         {
           "id": "nerve", "type": "int", "min": 0, "max": 3, "maxStep": 1,
           "description": "How close Kai is to losing his nerve and running: 0 is steady, 3 is about to bolt."
+        },
+        {
+          "id": "confessed", "type": "bool", "oneWay": true,
+          "description": "Kai has confessed the Duke's deal to the crew."
         }
       ],
       "entries": [
-        { "id": "voice", "knownBy": ["kai"], "depth": 4, "text": "{{char}} calls people 'boss' and talks in quick, joking bursts." },
-        { "id": "deal", "knownBy": ["kai"], "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
-        { "id": "rattled", "knownBy": ["kai"], "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
+        { "id": "voice", "depth": 4, "text": "{{char}} calls people 'boss' and talks in quick, joking bursts." },
+        { "id": "deal", "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
+        { "id": "rattled", "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
       ],
       "avatar": "kai.webp"
     }
@@ -848,9 +841,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
       ],
       "entries": [
         { "id": "storm_lantern", "keywords": ["lantern"], "priority": 80, "text": "The lantern holds a captured storm. If its glass cracks, the harbor floods within the hour." },
-        { "id": "guards", "when": "'manor' in scene.within", "text": "Guards walk the manor in pairs and change shifts at every bell." },
-        { "id": "weather_rain", "group": "weather", "weight": 3, "sticky": 6, "cooldown": 4, "text": "Rain keeps falling, slicking every roof and muffling footsteps." },
-        { "id": "weather_fog", "group": "weather", "sticky": 6, "cooldown": 4, "text": "Fog rolls in from the harbor; nobody can see past ten paces." }
+        { "id": "guards", "when": "'manor' in scene.within", "text": "Guards walk the manor in pairs and change shifts at every bell." }
       ]
     }
   ],
@@ -861,7 +852,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
       "premise": "Port Veyra, the night of the Tide Festival. {{player}} has hired two thieves to steal the Duke's storm lantern before the harbor bells ring twelve.",
       "briefing": "You are the crew's boss. Elena plans; Kai improvises. Someone in this crew is not what they seem.",
       "cast": [
-        { "notes": "The crew's boss, who hired them both." },
+        { "seat": "boss", "notes": "The crew's boss, who hired them both." },
         { "character": "elena" },
         { "character": "kai", "notes": "Tonight Kai is jumpy and keeps glancing toward the harbor." }
       ],
@@ -872,7 +863,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
           "maxStep": 2, "oneWay": true
         },
         {
-          "id": "trust", "type": "int", "per": "cast", "initial": { "*": 50, "elena": 70, "kai": 40 }, "min": 0, "max": 100,
+          "id": "trust", "type": "int", "per": "cast", "initial": 50, "initialFor": { "elena": 70, "kai": 40 }, "min": 0, "max": 100,
           "description": "How much this character trusts {{player}}, from 0 to 100. Rises when promises are kept or risks are shared; falls on lies and reckless orders.",
           "maxStep": 20, "spoiler": true
         },
@@ -881,14 +872,6 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
           "labels": { "quiet": "Slip in unseen", "loud": "Make a scene and grab it" },
           "description": "How {{player}} wants the job done.",
           "by": ["player"]
-        },
-        {
-          "id": "key_revealed", "type": "bool", "oneWay": true,
-          "description": "Elena has told the crew she has the vault's master key."
-        },
-        {
-          "id": "kai_confessed", "type": "bool", "oneWay": true,
-          "description": "Kai has confessed the Duke's deal to {{player}}."
         }
       ],
       "entries": [
@@ -897,9 +880,9 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
         { "id": "late", "position": "system", "when": "state.bell >= 10", "text": "Time is short. Every exchange should cost the crew something." },
         { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." },
         { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." },
-        { "id": "key_known", "when": "state.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
-        { "id": "betrayed", "knownBy": ["elena"], "when": "state.kai_confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
-        { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal if asked directly." }
+        { "id": "key_known", "when": "characters.elena.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
+        { "id": "betrayed", "knownBy": ["elena"], "when": "characters.kai.confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
+        { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal to the crew if asked directly." }
       ],
       "openings": [
         {
@@ -930,11 +913,11 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 ### B.3 Session
 
 ```text
-{"troupe":"0.15","kind":"session","scenario":"heist","characters":[{"id":"mara","name":"Mara","description":"A retired smuggler with a debt to settle."}],"players":["mara"],"head":"4"}
-{"id":"1","opening":"rooftop_briefing","from":"system","content":[{"text":"Rain hammers the slate roofs above the Duke's manor."},{"speaker":"elena","text":"*Elena unrolls a soaked map.* Two guards on the east stair. We go at the eighth bell."},{"speaker":"kai","text":"Or we go now, while they're drunk. *He grins at {{player}}.* Your call, boss."}],"changes":[{"by":"opening","set":{"scene.location":"rooftops"}}]}
-{"id":"2","parent":"1","from":"player","at":"2026-10-17T21:04:00+02:00","content":[{"speaker":"mara","text":"We wait for the eighth bell. Kai, you take the east stair."}],"changes":[{"by":"player","set":{"state.approach":"quiet"}}]}
-{"id":"3","parent":"2","from":"model","char":"kai","activated":["veyra/weather_fog","veyra/guards","kai/voice","kai/deal","heist/style","heist/clock"],"content":[{"speaker":"kai","text":"East stair. Sure. *He's gone before anyone can stop him.*"}],"changes":[{"by":"model","set":{"scene.present":["mara","elena"],"state.kai.nerve":1}}]}
-{"id":"4","parent":"2","from":"model","char":"kai","activated":["veyra/weather_rain","veyra/guards","kai/voice","kai/deal","heist/style","heist/clock"],"content":[{"text":"The seventh bell rolls across the harbor."},{"speaker":"kai","text":"*Kai hesitates, then nods.* Fine. Your plan, boss. For once."},{"speaker":"kai","knownBy":["kai"],"text":"*If the Duke's men are early, this ends badly for all of us.*"}],"changes":[{"by":"model","set":{"state.bell":7,"state.trust.kai":50}}],"entries":[{"id":"stair","knownBy":["kai"],"text":"Mara gave Kai the east stair, the post closest to the Duke's trap."}]}
+{"troupe":"0.16","kind":"session","id":"fa5ca2c0-f8d4-4174-a818-e1b9d223f202","story":{"id":"4b7d2c1e-9a3f-4e8b-b6d0-2f5a8c9e1d37","name":"The Lantern Heist","version":"1.0"},"scenario":"heist","characters":[{"id":"boss","name":"Mara","description":"A retired smuggler with a debt to settle."}],"head":"4"}
+{"id":"1","opening":"rooftop_briefing","from":"system","content":[{"text":"Rain hammers the slate roofs above the Duke's manor."},{"speaker":"elena","text":"*Elena unrolls a soaked map.* Two guards on the east stair. We go at the eighth bell."},{"speaker":"kai","text":"Or we go now, while they're drunk. *He grins at Mara.* Your call, boss."}],"set":{"scene.location":"rooftops","scene.present":["boss","elena","kai"],"scene.players":["boss"]}}
+{"id":"2","parent":"1","from":"player","char":"boss","at":"2026-10-17T21:04:00+02:00","content":[{"text":"We wait for the eighth bell. Kai, you take the east stair."}],"set":{"state.approach":"quiet"}}
+{"id":"3","parent":"2","from":"model","char":"kai","content":[{"text":"East stair. Sure. *He's gone before anyone can stop him.*"}],"set":{"scene.present":["boss","elena"],"characters.kai.nerve":1}}
+{"id":"4","parent":"2","from":"model","char":"kai","content":[{"speaker":"narrator","text":"The seventh bell rolls across the harbor."},{"text":"*Kai hesitates, then nods.* Fine. Your plan, boss. For once."},{"knownBy":["kai"],"text":"*If the Duke's men are early, this ends badly for all of us.*"}],"entries":[{"id":"stair","knownBy":["kai"],"text":"Mara gave Kai the east stair, the post closest to the Duke's trap."}],"set":{"state.bell":7,"state.trust.kai":50}}
 ```
 
 ---
@@ -960,16 +943,15 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 | A story for the document of characters, worlds and scenarios | A bundle | A bundle reads as a container of files, which is what the package is, and people already call what they publish a story. |
 | Valid files, not repair | Rules for reading broken files leniently | A file either conforms or fails a check with a code; what an app does with a broken file is its own. |
 | Readers accept every conforming file of their level and read it as defined, at one of two levels | No duty on readers; every reader reading sessions | A file that conforms opens with the same meaning in every app that reads its kind; an app that only edits or plays stories conforms without reading another app's sessions. |
-| Recorded changes apply as written; `by`, `maxStep` and `oneWay` aren't checked | A check that replays every change against its variable | Readers never second-guess a recorded change, so a session reads the same everywhere; the fields still tell writers and models what is meant. |
-| Witness knowledge; `["narrator"]` for narrator-only | Everyone knows everything; `[]` | Offstage characters miss what happens, and `knownBy` is never empty. |
-| `boundaries` for the players' lines and veils | `limits` | `limits` already names section 14's limits, and tabletop safety tools call lines and veils boundaries. |
-| Player and model messages used as written | Resolving macros in them, or escaping them | Message text moves between apps unchanged, and no hidden state leaks through model output or prompt attacks. |
-| Durations in rounds, read as `round` | Messages; `turn` | Timing keeps its pace whether one character answers each player message or several, and a turn usually means one message. |
+| Record the scene and explicit writes | Freeze every default at the root | Untouched values follow the story. Recording every cast key could multiply a single declaration across the entire cast. |
+| Players and presence on each path | One player list for the session | A later arrival cannot become a witness on an earlier branch. |
+| Character entries private by default | Shared by default | An author can share a fact later. An accidental disclosure cannot be taken back. |
+| Literal messages, including the opening | Expanding a saved opening again | Replaying a message preserves what was said, even if names or defaults change. |
+| Count player turns | Count individual messages | A conversation advances at the same pace when several players answer together. |
 | Timestamps keep their offset | UTC only, or a time zone name | `hour` and `weekday` read the writer's local time without a time zone database. |
-| `activated` may name a `disabled` story entry | `UNKNOWN_ENTRY` for it, as for a session entry a message removed | Sessions aren't pinned to a version of their story, so disabling an entry later doesn't invalidate a session that recorded it. A session entry's removal is part of the session, so recording it afterwards is an error. |
 | An absent `rating` or `warnings` says nothing; `warnings: []` says no warning applies | Absent meaning `general` or no warnings; `"None"` as a warning | A missing label can't vouch for a story, and apps can't read "none" reliably from free text. |
 | Copies credited in `about` | Live cross-story references, structured provenance | People write attribution as they like. |
-| `id` only links sessions to their story | Rules for forks, translations, release order, version pins or hashes | Nothing could check them. A session that must keep the exact story it was played with travels in a package with that story. |
+| Story identity across revisions | Content hashes or version pins | A session stays associated with the story as the author revises it. |
 | No authorship, model, reasoning or tool fields | Message `author` and `model`, provider transcripts | No rule reads them; apps keep such data in `ext`. |
 | Images travel with the file | Remote images | A story keeps its pictures even if a host changes or removes them. |
 | No image-embedded form | Stories hidden in PNG chunks for image hosts | Hosts strip the chunks, and a package or story file already carries a story with its images. |

@@ -1,0 +1,99 @@
+{
+  "description": "The recorded scene and witnesses survive the removal of the original scenario (Format 11.5, 11.6).",
+  "story": {
+    "kind": "story",
+    "characters": [
+      {
+        "id": "ann",
+        "name": "Ann",
+        "description": "Ann."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "t"
+      }
+    ]
+  },
+  "session": {
+    "header": {
+      "kind": "session",
+      "id": "x1",
+      "scenario": "s",
+      "characters": [
+        {
+          "id": "you",
+          "name": "Pat",
+          "description": "Pat."
+        }
+      ]
+    },
+    "messages": [
+      {
+        "id": "1",
+        "from": "player",
+        "char": "you",
+        "content": [
+          {
+            "text": "Hi."
+          }
+        ],
+        "set": {
+          "scene.location": "",
+          "scene.present": [
+            "you",
+            "ann"
+          ],
+          "scene.players": [
+            "you"
+          ]
+        }
+      },
+      {
+        "id": "2",
+        "parent": "1",
+        "from": "model",
+        "char": "ann",
+        "content": [
+          {
+            "text": "Hello."
+          }
+        ],
+        "set": {
+          "scene.present": [
+            "ann"
+          ]
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "type": "check",
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "type": "state",
+      "at": "2",
+      "expect": {
+        "scene.present": [
+          "ann"
+        ],
+        "scene.players": [
+          "you"
+        ]
+      }
+    },
+    {
+      "type": "knows",
+      "message": "2",
+      "part": 0,
+      "expect": [
+        "ann",
+        "narrator"
+      ]
+    }
+  ]
+}
