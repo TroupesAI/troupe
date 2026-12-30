@@ -1,23 +1,9 @@
 {
-  "description": "A session's characters and entries are checked as a story's are (Format 9, 10.2, 15.3): an unknown macro in a header character or a session entry is UNKNOWN_MACRO, and own in a session entry's condition is CEL_ERROR",
-  "story": {
-    "kind": "story",
-    "scenarios": [
-      {
-        "id": "s",
-        "variables": [
-          {
-            "id": "v",
-            "type": "int",
-            "description": "d"
-          }
-        ]
-      }
-    ]
-  },
+  "description": "Macros are checked in header characters. A session entry has no own and still requires a valid condition (Format 8.2, 9, 10.2, 15.3).",
   "session": {
     "header": {
       "kind": "session",
+      "id": "play",
       "scenario": "s",
       "characters": [
         {
@@ -25,30 +11,29 @@
           "name": "Pat",
           "description": "Pat, {{nope}}."
         }
-      ],
-      "players": [
-        "p"
       ]
     },
     "messages": [
       {
         "id": "1",
-        "from": "player",
-        "content": [
-          {
-            "speaker": "p",
-            "text": "Note this."
-          }
-        ],
+        "from": "system",
+        "set": {
+          "scene.location": "",
+          "scene.present": [],
+          "scene.players": []
+        },
         "entries": [
           {
             "id": "no_own",
             "when": "own.v > 0",
-            "text": "No own here."
+            "text": "No own here.",
+            "knownBy": "everyone"
           },
           {
-            "id": "macro",
-            "text": "{{state.nope}}"
+            "id": "broken",
+            "when": "state.x &&",
+            "text": "Incomplete.",
+            "knownBy": "everyone"
           }
         ]
       }
@@ -72,8 +57,8 @@
             "at": "message:1/entries/0/when"
           },
           {
-            "code": "UNKNOWN_MACRO",
-            "at": "message:1/entries/1/text"
+            "code": "CEL_ERROR",
+            "at": "message:1/entries/1/when"
           }
         ]
       }

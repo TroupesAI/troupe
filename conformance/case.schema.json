@@ -59,7 +59,9 @@
               "cel",
               "check",
               "parse",
-              "knows"
+              "knows",
+              "root",
+              "active"
             ]
           }
         },
@@ -142,16 +144,9 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "char": {
-                  "type": "string",
-                  "minLength": 1
-                },
                 "owner": {
                   "type": "string",
                   "minLength": 1
-                },
-                "narrator": {
-                  "type": "boolean"
                 },
                 "part": {
                   "type": "object",
@@ -170,6 +165,14 @@
                       "minimum": 0
                     }
                   }
+                },
+                "for": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "oneOf": [
@@ -183,7 +186,13 @@
                     "part"
                   ]
                 }
-              ]
+              ],
+              "not": {
+                "required": [
+                  "notes",
+                  "owner"
+                ]
+              }
             }
           },
           {
@@ -245,11 +254,6 @@
                 "self": {
                   "type": "string",
                   "minLength": 1
-                },
-                "scanDepth": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100
                 }
               }
             }
@@ -404,9 +408,7 @@
             "then": {
               "additionalProperties": false,
               "required": [
-                "expect",
-                "message",
-                "part"
+                "expect"
               ],
               "properties": {
                 "type": {
@@ -431,6 +433,160 @@
                 "part": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "character": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "enum": [
+                    "profile",
+                    "examples",
+                    "variables"
+                  ]
+                }
+              },
+              "if": {
+                "required": [
+                  "message"
+                ]
+              },
+              "then": {
+                "required": [
+                  "part"
+                ],
+                "properties": {
+                  "at": false,
+                  "character": false,
+                  "field": false
+                }
+              },
+              "else": {
+                "required": [
+                  "character"
+                ],
+                "properties": {
+                  "part": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "root"
+                }
+              }
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "expect",
+                "players"
+              ],
+              "properties": {
+                "type": {
+                  "const": "root"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "opening": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "players": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "set": {
+                  "type": "object"
+                },
+                "expect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "set"
+                  ],
+                  "properties": {
+                    "set": {
+                      "type": "object",
+                      "required": [
+                        "scene.location",
+                        "scene.present",
+                        "scene.players"
+                      ]
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "active"
+                }
+              }
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "expect"
+              ],
+              "properties": {
+                "type": {
+                  "const": "active"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "for": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "retrieved": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "expect": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
                 }
               }
             }

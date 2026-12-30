@@ -77,7 +77,7 @@
             "id": "rep",
             "type": "int",
             "per": [
-              "Watch",
+              "watch",
               "guild"
             ],
             "description": "d"
@@ -190,7 +190,7 @@
           },
           {
             "code": "SCHEMA",
-            "at": "/scenarios/0/variables/1/per/0"
+            "at": "/scenarios/0/variables/1/per"
           },
           {
             "code": "SCHEMA",

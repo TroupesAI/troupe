@@ -1,5 +1,5 @@
 {
-  "description": "CEL rules (Format 10.2): list and map literals hold one type; type names and whole state objects aren't values; state isn't indexed by computed strings; selecting char or player from a keyed variable is a CEL_ERROR; CEL's runtime errors (overflow, division by zero) make a condition false, and && and || absorb them; selecting an absent value is a runtime error, and has() is true exactly when the selection isn't one (Format 8.3, 10.2); hit() takes a valid literal keyword; own is a CEL_ERROR in a session entry's condition (Format 8.2); with no players, player is \"\"",
+  "description": "CEL types, state paths, absent values, operators, runtime errors and literal keywords (Format 7.2, 8.2, 8.3, 10.2).",
   "story": {
     "kind": "story",
     "characters": [
@@ -21,17 +21,21 @@
       {
         "id": "s",
         "cast": [
-          {}
+          {
+            "seat": "you"
+          }
         ],
         "variables": [
           {
             "id": "order",
             "type": "int",
-            "per": [
-              "alpha",
-              "zeta"
-            ],
-            "initial": 1,
+            "per": "*",
+            "initial": {
+              "alpha": 1,
+              "zeta": 1,
+              "char": 7,
+              "player": 8
+            },
             "description": "d"
           },
           {
@@ -58,6 +62,12 @@
             "id": "crew",
             "type": "set",
             "description": "d"
+          },
+          {
+            "id": "trust",
+            "type": "int",
+            "description": "d",
+            "per": "cast"
           }
         ]
       }
@@ -135,8 +145,14 @@
     },
     {
       "type": "cel",
-      "name": "char is \"\", which names no key: a runtime error",
-      "expr": "state.order[char] == 1",
+      "name": "quoted keys are literal",
+      "expr": "state.order['char'] == 7 && state.order['player'] == 8",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "the narrator has no cast key",
+      "expr": "!(state.trust[char] == 0)",
       "expect": false
     },
     {
@@ -183,9 +199,9 @@
     },
     {
       "type": "cel",
-      "name": "reading an absent key is a runtime error, not the default",
-      "expr": "state.inv.torch == 0",
-      "expect": false
+      "name": "a missing inventory key reads as the type default",
+      "expr": "state.inv.torch == 0 && state.inv['missing'] == 0",
+      "expect": true
     },
     {
       "type": "cel",
@@ -196,25 +212,25 @@
     {
       "type": "cel",
       "name": "selecting a variable whose owner isn't in use is a runtime error",
-      "expr": "state.zed.mood == 'calm'",
+      "expr": "characters.zed.mood == 'calm'",
       "expect": false
     },
     {
       "type": "cel",
       "name": "negated too",
-      "expr": "!(state.zed.mood == 'calm')",
+      "expr": "!(characters.zed.mood == 'calm')",
       "expect": false
     },
     {
       "type": "cel",
       "name": "has() of it is false, never an error",
-      "expr": "!has(state.zed.mood)",
+      "expr": "!has(characters.zed.mood)",
       "expect": true
     },
     {
       "type": "cel",
-      "name": "with no players, player is \"\" and players is []",
-      "expr": "player == '' && players == []",
+      "name": "before play",
+      "expr": "player == '' && scene.players == []",
       "expect": true
     },
     {
@@ -241,6 +257,35 @@
       "expect": {
         "checkError": true
       }
+    },
+    {
+      "type": "cel",
+      "name": "a character's variables cannot be used as a single value",
+      "expr": "characters.zed == characters.zed",
+      "expect": {
+        "checkError": true
+      }
+    },
+    {
+      "type": "cel",
+      "expr": "characters['zed'].mood == 'calm'",
+      "expect": {
+        "checkError": true
+      }
+    },
+    {
+      "type": "cel",
+      "name": "players is a scene field only",
+      "expr": "players == []",
+      "expect": {
+        "checkError": true
+      }
+    },
+    {
+      "type": "cel",
+      "name": "without a session there is no history",
+      "expr": "hit('Kai')",
+      "expect": false
     },
     {
       "type": "check",

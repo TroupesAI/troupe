@@ -6,15 +6,15 @@ One page for people and for LLMs asked to write Troupe files. Give it to a model
 
 ```json
 {
-  "troupe": "0.15",
+  "troupe": "0.16",
   "kind": "story",
   "characters": [{
     "id": "mira",
     "name": "Mira",
     "description": "A sarcastic starship engineer.",
     "entries": [
-      { "id": "ship", "keywords": ["Kestrel"], "text": "The Kestrel is Mira's patched-up freighter." },
-      { "id": "debt", "knownBy": ["mira"], "text": "Mira owes the Corvane syndicate money." }
+      { "id": "ship", "knownBy": "everyone", "keywords": ["Kestrel"], "text": "The Kestrel is Mira's patched-up freighter." },
+      { "id": "debt", "text": "Mira owes the Corvane syndicate money." }
     ]
   }],
   "scenarios": [{
@@ -24,26 +24,26 @@ One page for people and for LLMs asked to write Troupe files. Give it to a model
 }
 ```
 
-**Shapes.** IDs start with a lowercase letter and use only `a–z`, `0–9` and `_`, at most 64 characters. Openings belong to scenarios and are `{"id", "content"}`, or `{"id"}`, with an optional `name`, for one the model writes; `content` is an array of parts, `[{"speaker": "mira", "text": "…"}]`, never a string. `examples` is an array of exchanges, each an array of `{"speaker": "char" | "player" | id, "text"}`. Write text in Markdown, not HTML, and put a character's actions in italics in the speaker's own part.
+**Shapes.** Author IDs start with a lowercase letter and use only `a–z`, `0–9` and `_`, at most 64 characters. An opening needs an `id`. Give it an array of `content` parts as above, or omit `content` to set up the scene without dialogue. `examples` is an array of exchanges, each an array of lines like `{"speaker": "char", "text": "…"}`. Example speakers can also be `player` or a character ID. Write Markdown and put actions in italics in the speaker's own part.
 
-**Macros.** `{{char}}` is the character the text belongs to and `{{player}}` the player's character. `{{state.bell}}` and `{{own.nerve}}` show values: a value with a label shows its label, and a character or location ID shows its name. `{{scene.location}}` and `{{scene.present}}` show where the scene is and who is there, and `{{pick::a::b}}` picks one option at random. Macros work in descriptions, summaries, examples, premises, briefings, notes, entry texts, openings and image `alt`. Every other field, such as a name, title, label or keyword, is used as written, and so are conditions and what players and models write.
+**Scenarios** hold `openings`, `premise`, `cast`, `entries` and `variables`. The default cast is a player seat `you` and every story character. Use `{"seat": "boss"}` for a named seat, `{"character": "kai"}` for a story character and `{"character": "kai", "player": true}` to reserve Kai for a player. A `spoiler` cast member starts offstage. An opening's `set` gives starting values, as in `{"scene.location": "vault", "state.bell": 11}`.
 
-**Entries:** `{"id", "text"}` is always on. Add `keywords` to activate on words, `position: "system"` for rules, or `depth: N` to place the text N messages from the end of the history instead; `knownBy: ["id"]` for secrets or one character's instructions, `when` for conditions, `chance` (a percent, 0–100), `priority` (0–100, higher is more important). `sticky` and `cooldown` count rounds, as `round` in conditions does: one player message and the replies to it.
+**Entries.** An entry with only `id` and `text` is always on for those who know it. Add `keywords` to match words in this round or the previous one, up to 20 messages (Format 7.2). A round covers the players' turn and the replies to it. Use `when` for conditions, `chance` for a percentage (0–100) and `priority` for importance (0–100). Use `position: "system"` for rules, or `depth: N` to place text N messages from the end of the history.
 
-**Scenarios** hold `openings` and, for larger stories, `cast` (an object without `character` is a player seat; the default is one seat and every character), `premise`, `entries` and `variables`. An opening's `set` gives starting values: `{"scene.location": "vault", "state.bell": 11}`.
+**Secrets.** A character's entries, examples and variables are for that character and the narrator by default. Descriptions, summaries and cast notes are public once the character is revealed. World and scenario entries default to everyone. Set `knownBy` to `"everyone"` or list all the characters who know an entry. Include the owner if they know it too. The narrator always knows it. Use `["narrator"]` for the narrator alone.
 
-**Variables** need `id`, `type` (`bool`, `int`, `string`, `enum` with `values`, or `set`) and `description`. Numeric state uses integers, so use a scale such as 0–100. An optional `name` labels the variable. `by` defaults to `["model"]`. Use `["player"]` for player choices and `[]` for opening-only values. Use `per: "cast"` for one value per character. Read a scenario's variable as `state.bell`, a character's own as `own.nerve`, another character's as `state.kai.nerve`, and one key as `state.trust.kai`.
+**Variables** need `id`, `type` (`bool`, `int`, `string`, `character`, `enum` with `values`, or `set`) and `description`. An optional `name` labels the variable. `by` defaults to `["model"]`. Use `["player"]` for player choices and `[]` for opening-only values. Use `per: "cast"` for one value per cast member, `initialFor` for exceptions to `initial`, and `per: "*"` for a map updated as a whole.
 
-**Traps:**
+**Names.** Scenarios and every `set` use full names such as `state.bell`, `state.trust.kai`, `characters.kai.nerve` and `worlds.veyra.tide`. A character or world reads only its own variables, as `own.nerve`. Put an entry that reads `state` in the scenario.
 
-1. Everyone knows a character's entries unless `knownBy` is set. Put secrets in `knownBy` entries.
-2. CEL uses `&&`, `||` and `!`, never `and`, `or` or `not`. Use single quotes in CEL to avoid escaping the quotation marks in JSON, as in `"when": "state.phase == 'escape' && !hit('guard')"`. Look up a computed key with brackets: `state.trust[char]`.
-3. State keys in `set` are written as they are read: `"state.bell"`, `"state.kai.nerve"`, never `"bell"` or `"own.nerve"`.
-4. Don't count on a value reaching the model by itself: show it in the text that needs it, such as an entry with `{{state.bell}}`.
-5. `speaker`, `knownBy`, cast `character` and `players` take character IDs, not names: `"speaker": "elena"`, not `"Elena Voss"`.
-6. `knownBy: ["narrator"]` is for the narrator alone; in `characters` mode, an explicit `knownBy` hides an entry from the narrator unless it lists `narrator`. Put narrator-only clues in the scenario so they still apply when a character leaves.
-7. Characters, worlds and scenarios can't be called `char`, `player`, `narrator`, `session`, `state`, `scene`, `players` or `own`, a variable can't be called `scene` or `own`, and no variable key can be `char` or `player`; no ID can be a CEL word such as `var`, `loop`, `function` or `package`.
-8. Leave the player's character out unless the story defines it; then mark its cast member `player`.
-9. Don't write `null`, and don't write `""` or `[]` for a field without a value: leave it out.
+**Macros.** `{{char}}` names the character the text belongs to, `{{player}}` the player's character. `{{state.bell}}`, `{{own.nerve}}`, `{{state.trust[player]}}` and `{{scene.location}}` show values. A `character` variable holds an ID or `""` for no one. It shows a name unless a label overrides it. Ordinary strings stay literal. `{{pick::a::b}}` picks one option at random. Macros work in descriptions, summaries, examples, premises, briefings, cast notes, story entry texts and openings including image `alt`. Names, titles, labels, keywords and saved messages stay literal.
 
-Validate the result against `https://docs.troupes.ai/schema/0.15/story.schema.json` and fix every error before returning it. Check by hand that IDs are unique, references resolve, and conditions and macros use declared variables. Check that `min` never exceeds `max` and that initial and opening values are in range.
+**Traps**
+
+1. CEL uses `&&`, `||` and `!`. Use single quotes inside conditions, as in `"when": "state.phase == 'escape' && !hit('guard')"`. Look up a computed key with brackets, as in `state.trust[char]`.
+2. Show values in the text that needs them. A macro in public text can reveal a secret.
+3. Use IDs for speakers, cast members, `knownBy` lists and `scene.present`. Write `"speaker": "elena"` for Elena Voss.
+4. Characters, seats, worlds and scenarios can't be called `char`, `player`, `narrator`, `everyone` or `session`. Reserve `you` for a seat. Author IDs can't be CEL reserved words such as `var`, `loop`, `function` or `package`.
+5. Omit empty optional fields. Never substitute `null`.
+
+Validate the result against `https://docs.troupes.ai/schema/0.16/story.schema.json` and fix every error before returning it. Check by hand that IDs are unique, references resolve, and conditions and macros use declared variables. Check that `min` never exceeds `max` and that initial and opening values are in range.

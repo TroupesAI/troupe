@@ -1,0 +1,302 @@
+{
+  "description": "Consecutive players share a round until a model replies. Hidden content counts. System messages and state edits do not divide a turn (Format 11.1, 11.4).",
+  "story": {
+    "kind": "story",
+    "characters": [
+      {
+        "id": "ann",
+        "name": "Ann",
+        "description": "Ann."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "s",
+        "openings": [
+          {
+            "id": "o",
+            "content": [
+              {
+                "text": "Begin."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "header": {
+      "kind": "session",
+      "id": "x1",
+      "scenario": "s",
+      "characters": [
+        {
+          "id": "you",
+          "name": "Pat",
+          "description": "Pat."
+        },
+        {
+          "id": "quin",
+          "name": "Quin",
+          "description": "Quin."
+        }
+      ]
+    },
+    "messages": [
+      {
+        "id": "1",
+        "from": "system",
+        "content": [
+          {
+            "text": "Begin."
+          }
+        ],
+        "opening": "o",
+        "set": {
+          "scene.location": "",
+          "scene.present": [
+            "you",
+            "ann",
+            "quin"
+          ],
+          "scene.players": [
+            "you",
+            "quin"
+          ]
+        }
+      },
+      {
+        "id": "2",
+        "parent": "1",
+        "from": "player",
+        "char": "you",
+        "content": [
+          {
+            "text": "Hi."
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "parent": "2",
+        "from": "player",
+        "char": "quin",
+        "content": [
+          {
+            "text": "Hello."
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "parent": "3",
+        "from": "model",
+        "set": {
+          "scene.location": ""
+        }
+      },
+      {
+        "id": "5",
+        "parent": "4",
+        "from": "player",
+        "char": "you",
+        "content": [
+          {
+            "text": "Anyone?"
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "parent": "5",
+        "from": "model",
+        "char": "ann",
+        "content": [
+          {
+            "text": "Yes."
+          }
+        ]
+      },
+      {
+        "id": "7",
+        "parent": "6",
+        "from": "player",
+        "set": {
+          "scene.location": ""
+        }
+      },
+      {
+        "id": "8",
+        "parent": "7",
+        "from": "player",
+        "char": "quin",
+        "content": [
+          {
+            "text": "I hesitate."
+          }
+        ],
+        "hidden": true
+      },
+      {
+        "id": "9",
+        "parent": "8",
+        "from": "system",
+        "content": [
+          {
+            "text": "Quin rolls a 4."
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "parent": "9",
+        "from": "player",
+        "char": "quin",
+        "content": [
+          {
+            "text": "Nothing."
+          }
+        ]
+      },
+      {
+        "id": "11",
+        "parent": "10",
+        "from": "model",
+        "char": "ann",
+        "content": [
+          {
+            "text": "Ann keeps count."
+          }
+        ],
+        "hidden": true
+      },
+      {
+        "id": "12",
+        "parent": "11",
+        "from": "player",
+        "char": "you",
+        "content": [
+          {
+            "text": "Well?"
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "from": "model",
+        "char": "ann",
+        "content": [
+          {
+            "text": "Welcome."
+          }
+        ],
+        "set": {
+          "scene.location": "",
+          "scene.present": [
+            "you",
+            "ann"
+          ],
+          "scene.players": [
+            "you"
+          ]
+        }
+      },
+      {
+        "id": "6b",
+        "parent": "5",
+        "from": "player",
+        "char": "quin",
+        "content": [
+          {
+            "text": "Wait!"
+          }
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "type": "check",
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "type": "cel",
+      "name": "an opening starts none",
+      "at": "1",
+      "expr": "round == 0",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "at": "2",
+      "expr": "round == 1",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "another player in the same turn",
+      "at": "3",
+      "expr": "round == 1",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a model message that only sets state doesn't end the turn",
+      "at": "5",
+      "expr": "round == 1",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a reply is in its turn's round",
+      "at": "6",
+      "expr": "round == 1",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a player message without content starts none",
+      "at": "7",
+      "expr": "round == 1",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a hidden one does",
+      "at": "8",
+      "expr": "round == 2",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a dice roll doesn't end the turn",
+      "at": "10",
+      "expr": "round == 2",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a hidden reply does",
+      "at": "12",
+      "expr": "round == 3",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "a first message from a model",
+      "at": "r",
+      "expr": "round == 0",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "at": "6b",
+      "expr": "round == 1",
+      "name": "the reply was on another branch",
+      "expect": true
+    }
+  ]
+}

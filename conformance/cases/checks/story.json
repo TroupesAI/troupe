@@ -1,5 +1,5 @@
 {
-  "description": "Reference checks on a story (Format 15.3): each broken reference reports its code; invalid initial and opening values and values beyond the value limits, a set member over 4 KiB included, are INVALID_VALUE (Format 8.5, 14); comprehensions, double literals and selecting char from a keyed variable are CEL_ERROR (Format 10.2)",
+  "description": "Invalid story references, values and conditions (Format 6.1, 8.5, 10.2, 14, 15.3). With every cast written out, you is no seat unless one declares it.",
   "note": "The opening's set holds a set of 257 distinct members and a string of 4097 bytes, one past each value limit.",
   "story": {
     "kind": "story",
@@ -33,12 +33,12 @@
           },
           {
             "id": "e3",
-            "when": "state.n + 1",
+            "when": "own.n + 1",
             "text": "not a bool"
           },
           {
             "id": "e4",
-            "when": "state.trust.char > 0",
+            "when": "own.trust.char > 0",
             "text": "char selected from a keyed variable"
           },
           {
@@ -52,8 +52,21 @@
           },
           {
             "id": "e7",
-            "when": "state.n > 1.5",
+            "when": "own.n > 1.5",
             "text": "a double literal"
+          }
+        ],
+        "variables": [
+          {
+            "id": "n",
+            "type": "int",
+            "description": "d"
+          },
+          {
+            "id": "trust",
+            "type": "int",
+            "per": "cast",
+            "description": "d"
           }
         ]
       },
@@ -90,7 +103,9 @@
       {
         "id": "s",
         "cast": [
-          {},
+          {
+            "seat": "guest"
+          },
           {
             "character": "a"
           },
@@ -112,11 +127,11 @@
             "per": "cast",
             "min": 0,
             "max": 100,
-            "initial": {
+            "description": "d",
+            "initialFor": {
               "a": "high",
               "ghost": 50
-            },
-            "description": "d"
+            }
           },
           {
             "id": "phase",
@@ -447,7 +462,8 @@
           {
             "id": "hint",
             "knownBy": [
-              "ghost_voice"
+              "ghost_voice",
+              "you"
             ],
             "text": "Only the ghost voice knows."
           }
@@ -481,7 +497,7 @@
           },
           {
             "code": "UNKNOWN_CHARACTER",
-            "at": "/scenarios/0/variables/0/initial/ghost"
+            "at": "/scenarios/0/variables/0/initialFor/ghost"
           },
           {
             "code": "UNKNOWN_CHARACTER",
@@ -545,7 +561,7 @@
           },
           {
             "code": "INVALID_VALUE",
-            "at": "/scenarios/0/variables/0/initial/a"
+            "at": "/scenarios/0/variables/0/initialFor/a"
           },
           {
             "code": "INVALID_VALUE",
@@ -590,6 +606,10 @@
           {
             "code": "UNKNOWN_MACRO",
             "at": "/scenarios/0/openings/0/content/0/text"
+          },
+          {
+            "code": "UNKNOWN_CHARACTER",
+            "at": "/scenarios/0/entries/0/knownBy/1"
           }
         ]
       }

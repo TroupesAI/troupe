@@ -1,5 +1,5 @@
 {
-  "description": "In every text where macros resolve, such as a briefing, cast notes, a variable's description and an image's alt, a {{ whose text up to the next }} holds no macro, such as {{original}}, and a macro naming an undeclared variable are UNKNOWN_MACRO (Format 9, 15.3); a pick needs at least two options, none empty",
+  "description": "In every text where macros resolve, such as a briefing, cast notes, a variable's description and an image's alt, a {{ whose text up to the next }} holds no macro, such as {{original}}, and a macro naming an undeclared variable or the key .char are UNKNOWN_MACRO (Format 8.3, 9, 15.3); a pick needs at least two options, none empty",
   "story": {
     "kind": "story",
     "scenarios": [
@@ -8,6 +8,7 @@
         "briefing": "Bring {{a_lamp}}.",
         "cast": [
           {
+            "seat": "you",
             "notes": "{{nobody}} sits here."
           }
         ],
@@ -27,6 +28,10 @@
           {
             "id": "at",
             "text": "{{original}} waves."
+          },
+          {
+            "id": "dot",
+            "text": "Trust is {{state.trust.char}}."
           }
         ],
         "openings": [
@@ -46,6 +51,12 @@
             "id": "v",
             "type": "int",
             "description": "How {{nowhere}} feels."
+          },
+          {
+            "id": "trust",
+            "type": "int",
+            "per": "cast",
+            "description": "d"
           }
         ]
       }
@@ -90,6 +101,10 @@
           {
             "code": "UNKNOWN_MACRO",
             "at": "/scenarios/0/variables/0/description"
+          },
+          {
+            "code": "UNKNOWN_MACRO",
+            "at": "/scenarios/0/entries/4/text"
           }
         ]
       }
