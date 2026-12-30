@@ -340,8 +340,8 @@ interface Entry {
 
 - An entry with neither `keywords` nor `retrievable` needs no trigger. Otherwise it needs a keyword match or, for a `retrievable` entry, retrieval by the app.
 - **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text.
-- **Matching.** A keyword matches a contiguous span of the scanned text after folding both. First strip one leading `*` and one trailing `*` if present. Each waives all boundary checks at its end. Thus `dragon*` matches "dragons" and `*wyrm*` matches "lindwyrms". Other stars and all slashes are literal. An empty result, including from `*` or `**`, never matches.
-- **Folding** uses Unicode 17.0.0 for keyword search only, in this order:
+- **Matching.** A keyword matches a contiguous span of the scanned text after folding both. First strip one leading `*` and one trailing `*` if present. Each waives all boundary checks at its end. Thus `dragon*` matches "dragons" and `*wyrm*` matches "lindwyrms". Other stars and all slashes are literal. An empty result, including from `*` or `**`, never matches. Folding and word boundaries use the app's own Unicode version.
+- **Folding** applies only to keyword search, in this order:
   1. Remove characters with the `Variation_Selector` property. Apply NFKC without inserting U+034F.
   2. Remove U+0640 and marks in U+0591–U+05C7 or U+0610–U+06ED.
   3. Replace `‘`, `’`, `ʼ` and `׳` with `'`, and `‐` (U+2010) with `-`. Apply simple case folding (mappings C and S).
@@ -690,7 +690,7 @@ Count encoded bytes for files and Unicode code points after JSON unescaping for 
 | Input | Limit |
 | --- | --- |
 | Story or one session line | 32 MiB |
-| Session / messages in it | 256 MiB / 100,000 |
+| Session | 256 MiB |
 | ZIP entries / packed bytes / total unpacked bytes | 10,000 / 544 MiB / 512 MiB |
 | JSON nesting, counting objects and arrays from 1 at the outside | 64 |
 
@@ -1016,5 +1016,5 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 - [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259), [RFC 7493](https://www.rfc-editor.org/rfc/rfc7493): JSON and I-JSON; [JSON Lines](https://jsonlines.org/)
 - [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339): timestamps; [BCP 47](https://www.rfc-editor.org/info/bcp47)
 - [JSON Schema 2020-12](https://json-schema.org/draft/2020-12); [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/)
-- [Unicode 17.0.0](https://www.unicode.org/versions/Unicode17.0.0/), including its [case folding data](https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt)
+- [Unicode](https://www.unicode.org/versions/latest/), including its [case folding data](https://www.unicode.org/Public/UCD/latest/ucd/CaseFolding.txt)
 - [PKWARE APPNOTE](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)

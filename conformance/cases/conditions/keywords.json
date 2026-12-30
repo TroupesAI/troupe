@@ -110,7 +110,7 @@
         "from": "system",
         "content": [
           {
-            "text": "ΣΊΣΥΦΟΣ, STRAẞE, GASSE, 𖺠"
+            "text": "ΣΊΣΥΦΟΣ, STRAẞE, GASSE"
           }
         ]
       },
@@ -298,9 +298,9 @@
     },
     {
       "type": "condition",
-      "name": "simple folding, including final sigma and the Unicode 17 pair U+16EA0 and U+16EBB",
+      "name": "simple folding, including final sigma",
       "at": "case",
-      "expr": "hit('σίσυφος') && hit('straße') && !hit('gaße') && hit('𖺻')",
+      "expr": "hit('σίσυφος') && hit('straße') && !hit('gaße')",
       "expect": true
     },
     {
