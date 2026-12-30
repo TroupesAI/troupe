@@ -135,6 +135,34 @@
             "text": "{{char}} again."
           }
         ]
+      },
+      {
+        "id": "override",
+        "opening": "o",
+        "from": "system",
+        "content": [
+          {
+            "text": "{{char}} waits. Bell {{own.bell}}."
+          },
+          {
+            "speaker": "a",
+            "text": "I'm {{char}}, and you are {{player}}."
+          }
+        ],
+        "changes": [
+          {
+            "by": "opening",
+            "set": {
+              "state.bell": 7
+            }
+          },
+          {
+            "by": "player",
+            "set": {
+              "state.bell": 9
+            }
+          }
+        ]
       }
     ]
   },
@@ -153,6 +181,15 @@
         "index": 0
       },
       "expect": "{{char}} waits. Bell 7."
+    },
+    {
+      "type": "macro",
+      "name": "a player's choice on another root overrides the opening's bell before its text resolves",
+      "part": {
+        "message": "override",
+        "index": 0
+      },
+      "expect": "{{char}} waits. Bell 9."
     },
     {
       "type": "macro",

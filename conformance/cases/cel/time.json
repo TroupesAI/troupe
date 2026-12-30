@@ -92,6 +92,31 @@
             "text": "w"
           }
         ]
+      },
+      {
+        "id": "5",
+        "parent": "4",
+        "from": "player",
+        "at": "2026-10-17T23:59:59.0000000001-05:00",
+        "content": [
+          {
+            "speaker": "p",
+            "text": "Still Saturday?"
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "parent": "5",
+        "from": "model",
+        "char": "a",
+        "at": "2026-10-18T00:00:00-05:00",
+        "content": [
+          {
+            "speaker": "a",
+            "text": "Sunday now."
+          }
+        ]
       }
     ]
   },
@@ -129,6 +154,13 @@
       "name": "no at: hour and weekday are −1, elapsed 0",
       "at": "4",
       "expr": "hour == -1 && weekday == -1 && elapsed == 0",
+      "expect": true
+    },
+    {
+      "type": "cel",
+      "name": "midnight on Sunday, 0.9999999999 seconds after the previous message",
+      "at": "6",
+      "expr": "hour == 0 && weekday == 7 && elapsed == 0",
       "expect": true
     },
     {

@@ -35,7 +35,7 @@
             "content": [
               {
                 "type": "image",
-                "src": "https://example.com/door.webp",
+                "src": "data:image/png;base64,AAAA",
                 "alt": "A door to {{nowhere}}."
               }
             ]

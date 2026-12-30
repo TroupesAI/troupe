@@ -467,11 +467,12 @@
     },
     {
       "type": "cel",
-      "name": "a part isn't scanned for whoever doesn't",
+      "name": "Ann's condition names Ann but scans only what Bea knows",
       "at": "r10",
-      "expr": "hit('vault')",
-      "expect": false,
-      "char": "b"
+      "expr": "char == 'a' && !hit('vault')",
+      "expect": true,
+      "char": "b",
+      "self": "a"
     },
     {
       "type": "cel",

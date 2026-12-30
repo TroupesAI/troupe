@@ -3,9 +3,18 @@
   "tests": [
     {
       "type": "parse",
-      "name": "retrievable needs a title only when true, and other booleans may be false",
+      "name": "a retrievable entry needs no title, and booleans may be false",
       "kind": "story",
-      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"characters\": [{\"id\": \"a\", \"name\": \"Ann\", \"description\": \"Ann.\", \"entries\": [{\"id\": \"e\", \"text\": \"t\", \"retrievable\": false, \"once\": false}, {\"id\": \"f\", \"text\": \"t\", \"title\": \"Fact\", \"retrievable\": true}], \"variables\": [{\"id\": \"v\", \"description\": \"d\", \"type\": \"string\", \"oneWay\": false}, {\"id\": \"w\", \"description\": \"d\", \"type\": \"int\", \"oneWay\": false}]}]}",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"characters\": [{\"id\": \"a\", \"name\": \"Ann\", \"description\": \"Ann.\", \"entries\": [{\"id\": \"e\", \"text\": \"t\", \"retrievable\": false, \"once\": false}, {\"id\": \"f\", \"text\": \"t\", \"retrievable\": true}], \"variables\": [{\"id\": \"v\", \"description\": \"d\", \"type\": \"string\", \"oneWay\": false}, {\"id\": \"w\", \"description\": \"d\", \"type\": \"int\", \"oneWay\": false}]}]}",
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "type": "parse",
+      "name": "chance accepts both endpoints and fractions of a percent",
+      "kind": "story",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"entries\": [{\"id\": \"never\", \"chance\": 0, \"text\": \"t\"}, {\"id\": \"rare\", \"chance\": 0.5, \"text\": \"t\"}, {\"id\": \"always\", \"chance\": 100, \"text\": \"t\"}]}]}",
       "expect": {
         "codes": []
       }
@@ -111,7 +120,7 @@
       "type": "parse",
       "name": "an unknown property on an image part is UNKNOWN_FIELD",
       "kind": "story",
-      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"openings\": [{\"id\": \"o\", \"content\": [{\"type\": \"image\", \"src\": \"https://example.com/a.png\", \"alt\": \"A map.\", \"caption\": \"x\"}]}]}]}",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"openings\": [{\"id\": \"o\", \"content\": [{\"type\": \"image\", \"src\": \"data:image/png;base64,AAAA\", \"alt\": \"A map.\", \"caption\": \"x\"}]}]}]}",
       "expect": {
         "codes": [
           "UNKNOWN_FIELD"

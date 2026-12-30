@@ -141,12 +141,22 @@
           {
             "id": "n",
             "type": "int",
+            "min": 1,
+            "max": 10,
+            "initial": 11,
             "description": "d"
           },
           {
             "id": "tags",
             "type": "set",
             "description": "d"
+          },
+          {
+            "id": "crossed",
+            "type": "int",
+            "min": 10,
+            "max": 1,
+            "description": "Contradictory bounds."
           }
         ],
         "openings": [
@@ -160,6 +170,7 @@
               "scene.location": "mars",
               "state.phase": "five",
               "state.nope": 1,
+              "state.n": 0,
               "state.bag": [
                 "item0",
                 "item1",
@@ -539,6 +550,18 @@
           {
             "code": "INVALID_VALUE",
             "at": "/scenarios/0/variables/1/initial"
+          },
+          {
+            "code": "INVALID_VALUE",
+            "at": "/scenarios/0/variables/4/initial"
+          },
+          {
+            "code": "INVALID_VALUE",
+            "at": "/scenarios/0/variables/6/min"
+          },
+          {
+            "code": "INVALID_VALUE",
+            "at": "/scenarios/0/openings/0/set/state.n"
           },
           {
             "code": "INVALID_VALUE",

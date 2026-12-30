@@ -1,5 +1,5 @@
 {
-  "description": "Empty values: null, \"\" and [] in optional fields fail the schema (Format 2.2); state/empty-values.json covers the fields where they are values",
+  "description": "Empty optional fields outside the exceptions in Format 2.2 fail the schema.",
   "story": {
     "kind": "story",
     "tagline": "",
@@ -34,6 +34,14 @@
             "id": "o",
             "name": "Anywhere",
             "content": []
+          }
+        ],
+        "variables": [
+          {
+            "id": "v",
+            "name": "",
+            "type": "int",
+            "description": "d"
           }
         ]
       }
@@ -78,6 +86,10 @@
           {
             "code": "SCHEMA",
             "at": "/scenarios/0/openings/0/content"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/0/name"
           }
         ]
       }

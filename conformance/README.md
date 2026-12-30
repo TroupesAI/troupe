@@ -86,7 +86,7 @@ The state is flattened to an object keyed by state key (Format 8.5):
 | --- | --- |
 | `expr` | A CEL expression. |
 | `at` | The evaluation point (Format 10.1). Omit it for none: `round` 0, the initial state, `opening` `""`, `elapsed` 0, `hour` and `weekday` −1, and `player` the first player's character, or `""`. |
-| `char` | The value of `char`; `""` by default. |
+| `char` | The character the message is written for, `""` by default for the narrator. A character's own condition reads its owner as `char` (Format 10.1). |
 | `self` | The expression's owner, a character, world or scenario ID or `session`, which also types `own`; the scenario by default. |
 | `scanDepth` | The `scanDepth` of the entry `hit()` scans for; 4 by default. |
 
@@ -112,7 +112,7 @@ Locations:
 
 The header itself is at `header`, and a message itself at `message:<id>`.
 
-A diagnostic about one value points at that value: a list item at its index (`/scenarios/0/worlds/1`), a reference at the field holding it (`/scenarios/0/cast/2/character`), an unknown property at the property (`/characters/0/mystery`), and a location cycle at the `parent` of each location on it. For state keys inside `set`, the pointer segment is the state key as written (`/set/scene.present`). A schema failure is at the instance location of the schema keyword that fails: a missing property, or a combination forbidden with `not`, at its object (`/scenarios/0/entries/1`); a property forbidden for its type at the property; a duplicate list item at the list; and a value that no branch of an `anyOf` accepts at the deepest location where a branch fails, so a `per` list item that isn't a key is at its index.
+A diagnostic about one value points at that value: a list item at its index (`/scenarios/0/worlds/1`), a reference at the field holding it (`/scenarios/0/cast/2/character`), an unknown property at the property (`/characters/0/mystery`), a location cycle at the `parent` of each location on it, and `min` greater than `max` at `min`. For state keys inside `set`, the pointer segment is the state key as written (`/set/scene.present`). A schema failure is at the instance location of the schema keyword that fails: a missing property, or a combination forbidden with `not`, at its object (`/scenarios/0/entries/1`); a property forbidden for its type at the property; a duplicate list item at the list; and a value that no branch of an `anyOf` accepts at the deepest location where a branch fails, so a `per` list item that isn't a key is at its index.
 
 A duplicate ID is at the `id` of each one after the first (`/characters/1/id`), in this order: the story's characters, worlds and scenarios, then the session's characters and worlds; locations in world order, the story's before the session's. A scenario variable with the ID of a story character or world is at the variable's `id`, and a session character or world with a scenario variable's ID at its own `id`, and a character or world a scenario names twice is at its later `character` or list item.
 

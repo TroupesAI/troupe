@@ -1,12 +1,12 @@
 {
-  "description": "Credits and spoilers (Format 3, 6.1): story credits and a spoiler cast member are valid, and a spoiler cast member is an ordinary cast member in the state, present from the start, offstage while the opening's set leaves it out, and present once a change adds it (Format 8.6)",
+  "description": "The story's about text keeps links and literal braces (Format 3, 9). Spoiler cast members start offstage even when played by a person. A change on one branch leaves the other branch's witnesses alone (Format 6.1, 8.6, 11.1, 11.5).",
   "story": {
     "kind": "story",
     "name": "The Cellar",
     "authors": [
       "Sakura"
     ],
-    "credits": "Based on [The Cellar](https://example.com/cellar) by Sakura. CC BY 4.0.",
+    "about": "Based on [The {{Cellar}}](https://example.com/cellar) by Sakura. CC BY 4.0.",
     "characters": [
       {
         "id": "ann",
@@ -17,6 +17,11 @@
         "id": "ghost",
         "name": "The Ghost",
         "description": "A ghost in the cellar."
+      },
+      {
+        "id": "keeper",
+        "name": "The Keeper",
+        "description": "A witness."
       }
     ],
     "scenarios": [
@@ -30,7 +35,11 @@
           {
             "character": "ghost",
             "spoiler": true,
-            "notes": "A spoiler until first present on the path."
+            "player": true
+          },
+          {
+            "character": "keeper",
+            "spoiler": true
           }
         ],
         "openings": [
@@ -64,7 +73,8 @@
         }
       ],
       "players": [
-        "p"
+        "p",
+        "ghost"
       ]
     },
     "messages": [
@@ -124,31 +134,59 @@
             }
           }
         ]
+      },
+      {
+        "id": "4",
+        "parent": "3",
+        "from": "system",
+        "content": [],
+        "changes": [
+          {
+            "by": "player",
+            "set": {
+              "scene.present": [
+                "p",
+                "ann"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "3b",
+        "parent": "2",
+        "from": "model",
+        "char": "ann",
+        "content": [
+          {
+            "speaker": "ann",
+            "text": "Just the pipes."
+          }
+        ]
       }
     ]
   },
   "tests": [
     {
       "type": "check",
-      "name": "credits and spoiler validate",
+      "name": "about and spoiler validate",
       "expect": {
         "codes": []
       }
     },
     {
       "type": "state",
-      "name": "a spoiler cast member starts present like any other",
+      "name": "both the ghost and the keeper start offstage",
       "expect": {
         "scene.present": [
           "p",
-          "ann",
-          "ghost"
+          "ann"
         ]
       }
     },
     {
       "type": "state",
-      "name": "offstage while the opening's set leaves it out",
+      "name": "the opening adds only the player without spoiler",
       "at": "1",
       "expect": {
         "scene.present": [
@@ -159,7 +197,7 @@
     },
     {
       "type": "state",
-      "name": "a change makes a spoiler cast member present like any other",
+      "name": "an explicit change brings the ghost onstage",
       "at": "3",
       "expect": {
         "scene.present": [
@@ -168,6 +206,28 @@
           "ghost"
         ]
       }
+    },
+    {
+      "type": "state",
+      "name": "the ghost leaves",
+      "at": "4",
+      "expect": {
+        "scene.present": [
+          "p",
+          "ann"
+        ]
+      }
+    },
+    {
+      "type": "knows",
+      "name": "the ghost never arrived on the other branch",
+      "message": "3b",
+      "part": 0,
+      "expect": [
+        "ann",
+        "narrator",
+        "p"
+      ]
     }
   ]
 }

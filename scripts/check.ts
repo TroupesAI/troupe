@@ -106,6 +106,9 @@ for (const doc of markdown) {
 // Spec version
 const version = format.match(/^\*\*Version (\d+\.\d+) /m)?.[1];
 if (!version) fail("spec/format.md has no version line");
+// Exercise the image pattern near the story size limit (Format 14).
+const cover = "data:image/png;base64," + "A".repeat(31 * 1024 * 1024);
+validate("story.schema.json", { troupe: version, kind: "story", cover }, "31 MiB cover");
 for (const f of schemaFiles) {
   const id: string = JSON.parse(read(`schemas/${f}`)).$id;
   if (!id.includes(`/schema/${version}/`)) fail(`schemas/${f}: $id ${id} isn't version ${version}`);

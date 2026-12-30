@@ -32,25 +32,26 @@
     },
     {
       "type": "cel",
-      "name": "self is the expression's owner, and own its variables",
+      "name": "Kai owns the condition even when the reply is for Elena",
       "at": "3",
+      "char": "elena",
       "self": "kai",
-      "expr": "self == 'kai' && own.nerve == 1 && state.kai.nerve == 1",
+      "expr": "char == 'kai' && self == 'kai' && own.nerve == 1 && state.kai.nerve == 1",
       "expect": true
     },
     {
       "type": "cel",
-      "name": "branch 4 has no nerve change",
+      "name": "the narrator also reads Kai as char in his entry on branch 4",
       "at": "4",
       "self": "kai",
-      "expr": "own.nerve == 0",
+      "expr": "char == 'kai' && own.nerve == 0",
       "expect": true
     },
     {
       "type": "cel",
       "name": "a scenario's own is its state",
       "at": "4",
-      "expr": "own.bell == state.bell",
+      "expr": "char == '' && own.bell == state.bell",
       "expect": true
     },
     {

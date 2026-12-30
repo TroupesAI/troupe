@@ -4,7 +4,7 @@ This guide maps [Character Card V2](https://github.com/malfoyslastname/character
 
 ## Importing Character Card V2/V3
 
-Each card becomes a story with one character and a scenario `main` that holds its openings. Card data with no Troupe field is kept in the `ext` of the object it belongs to, under `card`.
+Each card becomes a story with one character and a scenario `main` that holds its openings. Card data with no Troupe field is kept in the `ext` of the object it belongs to, under a name such as `org.example.card` (Format 13).
 
 | Source | Troupe |
 | --- | --- |
@@ -19,8 +19,8 @@ Each card becomes a story with one character and a scenario `main` that holds it
 | `extensions.depth_prompt` | An entry with its `depth` and `knownBy: ["<id>"]`; the role is dropped |
 | `extensions.talkativeness` | `ext` |
 | `creator_notes`, `tags`, `creator`, `character_version` | The scenario's `briefing`; the story's `tags`, `authors`, `version` |
-| `source` | Links in `credits` |
-| `assets` icon / background | `avatar` / a location `image`; other assets in `ext` |
+| `source` | Links in `about` |
+| `assets` icon / background | `avatar` / a location `image`; other assets in `ext`. Embed each picture or include it in the package (Format 12.2). If only a link is available, keep it in `ext` |
 | Lorebook entries | Character entries, or a world named after the book |
 | `keys`; `constant` or `@@activate`; `enabled: false` or `@@dont_activate` without `@@activate` | Map keys to `keywords`. For `constant` or `@@activate`, omit both `keywords` and `retrievable`. Mark disabled entries `disabled`, as well as entries without keys that are neither constant, vectorized nor marked `@@activate` |
 | SillyTavern regex keys `/p/flags` | Keep only the flags `i`, `m` and `s`. Rewrite unsupported patterns (Format 14), such as a lookahead or a backreference, or keep them in `ext`. Disable the entry if dropping a condition would make it activate more often |
@@ -33,7 +33,7 @@ Each card becomes a story with one character and a scenario `main` that holds it
 | `scan_depth`, `@@scan_depth` | `scanDepth` |
 | `probability`, unless `useProbability` is `false` | `chance` = probability (0–100) |
 | `group`, `group_weight`, `group_override` | `group` (as an ID), `weight`, a higher `priority`; of several comma-separated groups, the first, with the others in `ext` |
-| `vectorized` unless constant or marked `@@activate` | `retrievable`, with `title` from the entry's name, comment or first key. Without a title, omit `retrievable` and disable the entry |
+| `vectorized` unless constant or marked `@@activate` | `retrievable`, with `title` from the entry's name or comment if available |
 | `sticky`, `cooldown`, `delay` (in messages) | `sticky`, `cooldown`, `when: "round >= N"`, each converted to rounds (about half the messages) |
 | `@@activate_only_after N`, `@@activate_only_every N` | `when: "round >= N"`, `when: "round % N == 0"` |
 | `@@is_greeting N` (0 is `first_mes`) | `when: "opening == 'greeting_<N+1>'"` |
@@ -44,6 +44,8 @@ Each card becomes a story with one character and a scenario `main` that holds it
 | Other macros, such as `{{time}}` and `{{roll:…}}` | Escaped as `\{{…}}`, or rewritten as plain text; the source is kept in `ext` |
 | Recursion, other decorators, regex scripts | Not mapped; the source is kept in `ext`. To replace recursion, add to an entry the keywords of the entries whose text mentions one of its keywords. |
 | SillyTavern chat JSONL | A session. The chat's first character message, the greeting, becomes a root made from the matching opening: a system message with `opening`, and its swipes roots made from the other greetings. `is_user` lines become `player` messages spoken by the persona, a header character named after the `name` of its `is_user` lines, with a description the importer writes, listed in `players`; other lines `model` messages, with the character whose name matches `name` as `speaker` and `char`, and swipes become siblings. `is_system` lines are `hidden`. Player and model text is stored as written. |
+
+When copying literal player or model text into a description or session entry, escape each `\` as `\\` and each `{{` as `\{{` in one pass before JSON encoding. Otherwise a quoted `{{state.pin}}` could reveal a scenario variable (Format 9).
 
 ## Exporting to Character Card V3
 
