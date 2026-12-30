@@ -88,7 +88,7 @@ When an entry is active:
 - **Without `keywords` or `retrievable`**, the entry is always on. Rules, secrets and goals are written this way.
 - **With `keywords`:** it activates when one of the words appears in the last 4 messages, speakers' names included. Keywords match whole words and ignore case, so `vault` doesn't match `vaulted`. A keyword written `/pattern/flags`, such as `/vaults?/i`, is a pattern for plurals and partial words; it ignores case only with the flag `i`.
 - **With `when`:** a condition must hold too, such as "only after the tenth bell" (chapter 6).
-- **With `retrievable` and a `title`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
+- **With `retrievable`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
 
 Suppose the player has just written "Is the vault still where you drew it?":
 
@@ -175,7 +175,7 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
 - **`premise`** is the situation. **`briefing`** is for the players, not the model.
 - **`set`** in an opening gives starting values, here the location. The location is state: text can name it, and conditions can test it (chapter 6).
 - **An opening without `content`**, like `gates`, lets the model write the first message. A list of these works as a menu of starting points.
-- **Presence.** Who is present is state too. The whole cast starts present, and an opening's `set` can list `scene.present` instead. Everyone else is offstage, where a character's short `summary` stands for them.
+- **Presence.** Who is present is state too. Cast members start present unless marked `spoiler`. An opening can set `scene.present` to bring a spoiler onstage or leave others offstage.
 
 The weather entries show the timing and competition options:
 
@@ -214,33 +214,33 @@ In `narrator` mode, the **narrator** writes the whole scene and knows everything
 
 ## 6. Keeping score
 
-The heist runs on a clock: the harbor bells. A **variable** holds state like this, and every variable is declared, so every app knows what its values mean and who may change them. Add these to the scenario's `variables`:
+The harbor bells keep time in the heist. A **variable** holds a value such as the last bell that rang. Add these to the scenario's `variables`.
 
 ```json
-{ "id": "bell", "type": "int", "initial": 6, "min": 6, "max": 12, "by": ["model"], "maxStep": 2, "oneWay": true,
+{ "id": "bell", "type": "int", "initial": 6, "min": 6, "max": 12, "maxStep": 2, "oneWay": true,
   "description": "The last harbor bell that has rung tonight. Goes up by one when about an hour of story time passes." }
 ```
 
 ```json
 { "id": "trust", "type": "int", "per": "cast", "initial": { "*": 50, "elena": 70, "kai": 40 }, "min": 0, "max": 100,
-  "by": ["model"], "maxStep": 20, "spoiler": true,
+  "maxStep": 20, "spoiler": true,
   "description": "How much this character trusts {{player}}, from 0 to 100. Rises when promises are kept; falls on lies and reckless orders." }
 ```
 
 ```json
-{ "id": "approach", "type": "enum", "values": ["quiet", "loud"], "labels": { "quiet": "Slip in unseen", "loud": "Make a scene and grab it" },
+{ "id": "approach", "name": "Plan", "type": "enum", "values": ["quiet", "loud"], "labels": { "quiet": "Slip in unseen", "loud": "Make a scene and grab it" },
   "by": ["player"], "description": "How {{player}} wants the job done." }
 ```
 
-- **`type`** is `bool`, `int`, `string`, `enum` (one of `values`) or `set` (a list of distinct strings, such as an inventory). Numbers are whole numbers, so trust runs from 0 to 100.
-- **`description`** is written for authors and the model alike: what the value means and what moves it.
-- **`by`** says who changes the value: `["model"]` lets a model change it as play goes on, and `["player"]` leaves it to the people playing, like the plan for the job. Without `by`, only an opening is meant to set it.
-- **`min` and `max`** keep the bell between 6 and 12. **`maxStep`** and **`oneWay`** tell a model that it moves at most 2 in a message and never goes back.
+- **`type`** is `bool`, `int`, `string`, `enum` (one of `values`) or `set` (a list of distinct strings, such as an inventory). Numeric state uses whole numbers.
+- **`name`** is optional. Here "Plan" labels the variable and `approach` is its ID. **`description`** explains what the value means and what moves it.
+- **`by`** defaults to `["model"]`. Use `["player"]` for choices like the plan for the job, or `[]` for a value only an opening should set.
+- **`min` and `max`** keep the bell between 6 and 12. Starting values must be in range. **`maxStep`** and **`oneWay`** tell a model that it moves at most 2 in a message and never goes back.
 - **`per: "cast"`** keeps one value per character in the cast, read as `state.trust.kai`. `initial` gives Elena and Kai their own starting values, and `*` everyone else's.
 - **`labels`** name the values for people.
 - **`spoiler`** marks the value and its changes as spoilers for the players.
 
-A value is written by the same name it is read by. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds the players' characters to that list. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
+A value is written by the same name it is read by. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds each player's character unless that character is marked `spoiler`. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
 
 To put a value in front of the characters, write it into an entry. You choose the wording, and who knows it:
 
@@ -248,9 +248,9 @@ To put a value in front of the characters, write it into an entry. You choose th
 { "id": "clock", "text": "The last bell to ring was the {{state.bell}}th. The plan: {{state.approach}}." }
 ```
 
-`approach` renders by its label, so the entry reads "The plan: Slip in unseen."
+`approach` renders by its label, so the entry reads "The plan: Slip in unseen." Players can choose before the first message. If they pick `loud`, even an opening that sets `quiet` shows "Make a scene and grab it" wherever it uses `{{state.approach}}`.
 
-A character can carry its own variables into any story. Kai declares `nerve`, an `int` from 0 to 3, in his own `variables`, and his own entries read it as `own.nerve`:
+In a character's entries, `char` in a condition is that character's ID and `{{char}}` in text is their name. Kai declares `nerve`, an `int` from 0 to 3, in his own `variables`, and his own entries read it as `own.nerve`:
 
 ```json
 { "id": "rattled", "knownBy": ["kai"], "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
@@ -270,10 +270,10 @@ A character can carry its own variables into any story. Kai declares `nerve`, an
 
 A Troupe file holds no rules that run. Play moves on when state changes, and entries react to the state.
 
-A model changes a variable with `by: ["model"]` when its description says so: the bell goes up as story time passes, and trust rises and falls with what the player does. Some things are hard to test with a formula, like "Kai has confessed the Duke's deal". Make that a `bool` variable with `by: ["model"]` and `oneWay`, with that sentence as its description:
+The description tells the model when to change a value. The bell goes up as story time passes, and trust rises and falls with what the player does. A one-way `bool` can track an event that's hard to test with a formula.
 
 ```json
-{ "id": "kai_confessed", "type": "bool", "oneWay": true, "by": ["model"],
+{ "id": "kai_confessed", "type": "bool", "oneWay": true,
   "description": "Kai has confessed the Duke's deal to {{player}}." }
 ```
 
@@ -292,7 +292,7 @@ A model sets it when it happens, and from then on it is a recorded fact. Entries
 ```
 
 - **`twelfth`** is direction: once the twelfth bell rings, it tells the model to end the heist.
-- While the crew is on the rooftops, **`chance`** gives the patrol a 30% chance to activate for each model message.
+- While the crew is on the rooftops, **`chance`** gives the patrol a 30% chance to activate for each model message. For half a percent, write `"chance": 0.5`.
 - **`betrayed`** tells Elena how to react once Kai confesses. Keeping this entry with the heist lets other scenarios use Elena without declaring `kai_confessed`.
 
 The full story, with its secrets, variables and entries in place, is [Format Appendix B.2](../spec/format.md#b2-a-story-the-lantern-heist), also in [`examples/lantern-heist/story.json`](../examples/lantern-heist/story.json); its second opening, `caught`, is written out in place of `gates`.
@@ -322,11 +322,11 @@ A companion needs only a character and a small scenario, like the first story in
 A variable for closeness goes in the character's own `variables`, so it travels with her into any story:
 
 ```json
-{ "id": "closeness", "type": "int", "min": 0, "max": 100, "by": ["model"],
+{ "id": "closeness", "type": "int", "min": 0, "max": 100,
   "description": "How close {{char}} feels to {{player}}." }
 ```
 
-Her entries can react to it, such as `"when": "own.closeness >= 60"` for an entry in which she teases the player gently. During a session, memories are added as entries on a message, with `retrievable` and a `title` so each is retrieved only when it matters:
+Her entries can react to it, such as `"when": "own.closeness >= 60"` for an entry in which she teases the player gently. During a session, memories are added as entries on a message, with `retrievable` so each can be recalled when it matters. A `title` is optional.
 
 ```json
 { "id": "harbor_wall", "title": "The promise about the harbor wall", "retrievable": true, "knownBy": ["elena"],

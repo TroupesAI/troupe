@@ -34,7 +34,7 @@
     "authors": {
       "$ref": "#/$defs/list"
     },
-    "credits": {
+    "about": {
       "$ref": "#/$defs/nonEmpty"
     },
     "language": {
@@ -210,28 +210,26 @@
       "format": "date-time",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
     },
-    "httpsUrl": {
-      "type": "string",
-      "pattern": "^https://\\S+$",
-      "format": "uri"
-    },
     "packagePath": {
       "description": "A relative path inside a package (Format 12.3).",
       "type": "string",
       "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
     },
     "image": {
-      "description": "A package path, an https URL, or a base64 data URI of a raster image.",
+      "description": "A package path or a base64 data URI of a raster image (Format 12.2).",
       "anyOf": [
         {
           "$ref": "#/$defs/packagePath"
         },
         {
-          "$ref": "#/$defs/httpsUrl"
-        },
-        {
           "type": "string",
-          "pattern": "^data:image/(png|jpeg|webp|avif|gif);base64,([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$"
+          "pattern": "^data:image/(png|jpeg|webp|avif|gif);base64,[A-Za-z0-9+/]+={0,2}$",
+          "allOf": [
+            {
+              "$comment": "Check the length separately. Repeating a counted group can exhaust the regex stack on large images.",
+              "pattern": "^[^,]*,(?:....)+$"
+            }
+          ]
         }
       ]
     },
@@ -448,7 +446,7 @@
           "maximum": 9007199254740991
         },
         "chance": {
-          "type": "integer",
+          "type": "number",
           "minimum": 0,
           "maximum": 100,
           "default": 100
@@ -493,34 +491,12 @@
           "type": "boolean"
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "retrievable"
-            ],
-            "properties": {
-              "retrievable": {
-                "const": true
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "title"
-            ]
-          }
-        },
-        {
-          "description": "An entry placed by depth has no position.",
-          "not": {
-            "required": [
-              "position",
-              "depth"
-            ]
-          }
-        }
-      ]
+      "not": {
+        "required": [
+          "position",
+          "depth"
+        ]
+      }
     },
     "scenario": {
       "type": "object",
@@ -675,6 +651,9 @@
         "id": {
           "$ref": "#/$defs/variableId"
         },
+        "name": {
+          "$ref": "#/$defs/nonEmpty"
+        },
         "type": {
           "enum": [
             "bool",
@@ -749,7 +728,9 @@
               "model"
             ]
           },
-          "minItems": 1
+          "default": [
+            "model"
+          ]
         },
         "maxStep": {
           "type": "integer",

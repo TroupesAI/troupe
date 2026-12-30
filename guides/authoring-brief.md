@@ -28,11 +28,11 @@ One page for people and for LLMs asked to write Troupe files. Give it to a model
 
 **Macros.** `{{char}}` is the character the text belongs to and `{{player}}` the player's character. `{{state.bell}}` and `{{own.nerve}}` show values: a value with a label shows its label, and a character or location ID shows its name. `{{scene.location}}` and `{{scene.present}}` show where the scene is and who is there, and `{{pick::a::b}}` picks one option at random. Macros work in descriptions, summaries, examples, premises, briefings, notes, entry texts, openings and image `alt`. Every other field, such as a name, title, label or keyword, is used as written, and so are conditions and what players and models write.
 
-**Entries:** `{"id", "text"}` is always on. Add `keywords` to activate on words, `position: "system"` for rules, or `depth: N` to place the text N messages from the end of the history instead; `knownBy: ["id"]` for secrets or one character's instructions, `when` for conditions, `chance` (a percent, 0–100), `priority` (0–100, 100 never left out). `sticky` and `cooldown` count rounds, as `round` in conditions does: one player message and the replies to it.
+**Entries:** `{"id", "text"}` is always on. Add `keywords` to activate on words, `position: "system"` for rules, or `depth: N` to place the text N messages from the end of the history instead; `knownBy: ["id"]` for secrets or one character's instructions, `when` for conditions, `chance` (a percent, 0–100), `priority` (0–100, higher is more important). `sticky` and `cooldown` count rounds, as `round` in conditions does: one player message and the replies to it.
 
 **Scenarios** hold `openings` and, for larger stories, `cast` (an object without `character` is a player seat; the default is one seat and every character), `premise`, `entries` and `variables`. An opening's `set` gives starting values: `{"scene.location": "vault", "state.bell": 11}`.
 
-**Variables** need `id`, `type` (`bool`, `int`, `string`, `enum` with `values`, or `set`) and `description`. Numbers are integers, so use a scale such as 0–100. Give `by: ["model"]` for values the model should update and `by: ["player"]` for choices the players make, and `per: "cast"` for one value per character. Read a scenario's variable as `state.bell`, a character's own as `own.nerve`, another character's as `state.kai.nerve`, and one key as `state.trust.kai`.
+**Variables** need `id`, `type` (`bool`, `int`, `string`, `enum` with `values`, or `set`) and `description`. Numeric state uses integers, so use a scale such as 0–100. An optional `name` labels the variable. `by` defaults to `["model"]`. Use `["player"]` for player choices and `[]` for opening-only values. Use `per: "cast"` for one value per character. Read a scenario's variable as `state.bell`, a character's own as `own.nerve`, another character's as `state.kai.nerve`, and one key as `state.trust.kai`.
 
 **Traps:**
 
@@ -46,4 +46,4 @@ One page for people and for LLMs asked to write Troupe files. Give it to a model
 8. Leave the player's character out unless the story defines it; then mark its cast member `player`.
 9. Don't write `null`, and don't write `""` or `[]` for a field without a value: leave it out.
 
-Validate the result against `https://docs.troupes.ai/schema/0.15/story.schema.json` and fix every error before returning it. The schema doesn't check that IDs are unique, or check conditions, macros or references, so check by hand that IDs are unique, that every `when` and macro names declared variables, and that every ID named exists.
+Validate the result against `https://docs.troupes.ai/schema/0.15/story.schema.json` and fix every error before returning it. Check by hand that IDs are unique, references resolve, and conditions and macros use declared variables. Check that `min` never exceeds `max` and that initial and opening values are in range.

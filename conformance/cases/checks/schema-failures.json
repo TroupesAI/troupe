@@ -15,7 +15,7 @@
         "entries": [
           {
             "id": "lucky",
-            "chance": 0.5,
+            "chance": -1,
             "text": "Lucky."
           },
           {
@@ -56,11 +56,6 @@
             "id": "fourth",
             "position": 4,
             "text": "A numbered position."
-          },
-          {
-            "id": "untitled",
-            "retrievable": true,
-            "text": "No title."
           }
         ],
         "cast": [
@@ -188,10 +183,6 @@
           {
             "code": "SCHEMA",
             "at": "/scenarios/0/entries/7/position"
-          },
-          {
-            "code": "SCHEMA",
-            "at": "/scenarios/0/entries/8"
           },
           {
             "code": "SCHEMA",

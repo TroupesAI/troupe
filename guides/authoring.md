@@ -21,7 +21,7 @@ Replacing it later is another session entry with the same ID, and `"disabled": t
 A scenario `enum` `phase` tracks where play stands, and a model moves it on when its description says a phase is done:
 
 ```json
-{ "id": "phase", "type": "enum", "values": ["setup", "heist", "escape"], "by": ["model"], "oneWay": true,
+{ "id": "phase", "type": "enum", "values": ["setup", "heist", "escape"], "oneWay": true,
   "description": "The heist's phase: setup until the crew enters the manor, heist until they hold the lantern, then escape." }
 ```
 
@@ -39,7 +39,7 @@ Entries gated on it give each phase its goals and direction:
 A character's feelings toward everyone in the cast are its own keyed variable:
 
 ```json
-{ "id": "feelings", "type": "int", "per": "cast", "min": -100, "max": 100, "by": ["model"], "maxStep": 15,
+{ "id": "feelings", "type": "int", "per": "cast", "min": -100, "max": 100, "maxStep": 15,
   "description": "How {{char}} feels about each person." }
 ```
 
@@ -51,11 +51,13 @@ A `set` without `values` holds free-form items: `["rope", "a silver chalice"]`. 
 
 ### Rosters and newcomers
 
-Make the people who matter characters, with a `summary` for when they are offstage, and the rest world entries with their names as keywords. An opening's `set` can list who starts present. Someone new who appears during a session joins the session's characters, with a name, description and summary.
+Make the people who matter characters, with a `summary` for when they are offstage, and the rest world entries with their names as keywords. Someone new who appears during play joins the session's characters.
+
+Mark a surprise character `spoiler` in the cast to start them offstage. Keep their identity out of the briefing and other characters' summaries. Check the macros too. A briefing that shows `{{state.trust}}` can give away every name in the cast (Format 9).
 
 ### Companions that remember
 
-The [beginner's guide](beginners.md#9-companions-who-remember) builds one: a `closeness` variable of the character's own, and memories as session entries with `retrievable` and a `title` (Format 11.3).
+The [beginner's guide](beginners.md#9-companions-who-remember) builds one: a `closeness` variable of the character's own, and memories as session entries with `retrievable` (Format 11.3).
 
 ### Time awareness
 
@@ -67,7 +69,7 @@ A one-way `enum` `chapter`, with entries gated on it, keeps a canon character fr
 
 ### Casts from several stories
 
-Copy the characters into a new story, credit their authors in `credits`, add a scenario with a cast, and rename clashing IDs. Before adding characters or worlds to an existing story, spell out any default casts or world lists you want to keep. In a story, a renamed ID appears in:
+Copy the characters into a new story, add a scenario with a cast, and rename clashing IDs. Carry over their credits in `about`, for example "Elena from The Lantern Heist by Sakura (CC BY 4.0)." Before adding characters or worlds to an existing story, spell out any default casts or world lists you want to keep. In a story, a renamed ID appears in:
 
 - cast members, `knownBy`, speakers, example speakers, `scenario.worlds` and location `parent`;
 - `per` lists and the keys of `initial` objects;
@@ -76,4 +78,4 @@ Copy the characters into a new story, credit their authors in `credits`, add a s
 - `state` and `own` macro paths at any segment, such as `{{state.trust.kai}}` and `{{own.feelings.kai}}`;
 - CEL member paths such as `state.kai.nerve`, and string literals in CEL that name it, such as `'kai' in scene.present`.
 
-Each character brings its own entries and variables, and keeps using them through `own` and `self`.
+Each character brings its own entries and variables. Check references to other characters, worlds and scenario variables before reusing it.
