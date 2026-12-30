@@ -1,11 +1,11 @@
 {
-  "description": "Rules in the schemas (Format 2.2, 2.3, 8, 8.1, 8.5, 11, 13): booleans written as false are defaults; empty optional fields, including {}, and null in state values, at any depth, are SCHEMA; reserved IDs; bool labels; integers, with a zero fraction allowed (Format 2.2); integer weights of at least 1; state keys start with state. or scene.; a change is by opening, player or model, sets at least one state key, and is by opening only on a root made from an opening; an initial object has members; parts of an unknown type are SCHEMA; unknown properties are UNKNOWN_FIELD, not SCHEMA; message shapes; the troupe. extension prefix is reserved",
+  "description": "Schema checks on defaults, empty values, IDs, entries, variables, state keys, messages, changes and extensions (Format 2.2, 2.3, 7, 8.1, 8.5, 11.1, 11.4, 13)",
   "tests": [
     {
       "type": "parse",
-      "name": "booleans written as false are the defaults",
+      "name": "retrievable needs a title only when true, and other booleans may be false",
       "kind": "story",
-      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"characters\": [{\"id\": \"a\", \"name\": \"Ann\", \"description\": \"Ann.\", \"entries\": [{\"id\": \"e\", \"text\": \"t\", \"retrievable\": false, \"once\": false}], \"variables\": [{\"id\": \"v\", \"description\": \"d\", \"type\": \"string\", \"oneWay\": false}, {\"id\": \"w\", \"description\": \"d\", \"type\": \"int\", \"oneWay\": false}]}]}",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"story\", \"characters\": [{\"id\": \"a\", \"name\": \"Ann\", \"description\": \"Ann.\", \"entries\": [{\"id\": \"e\", \"text\": \"t\", \"retrievable\": false, \"once\": false}, {\"id\": \"f\", \"text\": \"t\", \"title\": \"Fact\", \"retrievable\": true}], \"variables\": [{\"id\": \"v\", \"description\": \"d\", \"type\": \"string\", \"oneWay\": false}, {\"id\": \"w\", \"description\": \"d\", \"type\": \"int\", \"oneWay\": false}]}]}",
       "expect": {
         "codes": []
       }
@@ -153,9 +153,31 @@
     },
     {
       "type": "parse",
+      "name": "a player message with empty content",
+      "kind": "session",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"player\", \"content\": []}\n",
+      "expect": {
+        "codes": [
+          "SCHEMA"
+        ]
+      }
+    },
+    {
+      "type": "parse",
       "name": "a player message naming a char",
       "kind": "session",
       "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"player\", \"char\": \"a\", \"content\": [{\"text\": \"x\"}]}\n",
+      "expect": {
+        "codes": [
+          "SCHEMA"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a system message with content after the root",
+      "kind": "session",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"player\", \"content\": [{\"text\": \"Hi.\"}]}\n{\"id\": \"2\", \"parent\": \"1\", \"from\": \"system\", \"content\": [{\"text\": \"Hi.\"}], \"changes\": [{\"by\": \"player\", \"set\": {\"scene.present\": []}}]}\n",
       "expect": {
         "codes": [
           "SCHEMA"
@@ -180,6 +202,17 @@
       "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"opening\": \"o\", \"from\": \"system\", \"content\": [], \"changes\": [{\"by\": \"opening\", \"set\": {\"scene.present\": []}}], \"entries\": [{\"id\": \"e\", \"text\": \"t\"}]}\n",
       "expect": {
         "codes": []
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a model message as a root",
+      "kind": "session",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"model\", \"content\": [{\"text\": \"Hi.\"}]}\n",
+      "expect": {
+        "codes": [
+          "SCHEMA"
+        ]
       }
     },
     {
@@ -284,6 +317,17 @@
       "name": "a change by opening outside a root made from an opening",
       "kind": "session",
       "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"player\", \"content\": [{\"text\": \"Hi.\"}], \"changes\": [{\"by\": \"opening\", \"set\": {\"state.v\": true}}]}\n",
+      "expect": {
+        "codes": [
+          "SCHEMA"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a change by opening after the first change",
+      "kind": "session",
+      "text": "{\"troupe\": \"0.15\", \"kind\": \"session\", \"scenario\": \"s\"}\n{\"id\": \"1\", \"from\": \"system\", \"opening\": \"o\", \"content\": [], \"changes\": [{\"by\": \"player\", \"set\": {\"scene.location\": \"\"}}, {\"by\": \"opening\", \"set\": {\"scene.present\": []}}]}\n",
       "expect": {
         "codes": [
           "SCHEMA"

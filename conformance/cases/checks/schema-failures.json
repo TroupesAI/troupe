@@ -1,5 +1,5 @@
 {
-  "description": "Schema failures (Format 8, 15.3): a chance that isn't an integer from 0 to 100, an out-of-range priority, a position other than system or context, an entry with both position and depth, oneWay on a string variable, an entry without text, an empty keyword, a knownBy item that isn't an ID, a per list item that isn't a key, a duplicate in by, and a max naming a variable are each SCHEMA; every check runs on the document as written, so the knownBy item is also UNKNOWN_CHARACTER (Format 15.3)",
+  "description": "Schema failures in cast members, entries and variables (Format 6.1, 7, 8.1, 8.3, 15.3). The invalid ID in knownBy is also UNKNOWN_CHARACTER because every check runs on the document as written.",
   "story": {
     "kind": "story",
     "characters": [
@@ -56,10 +56,17 @@
             "id": "fourth",
             "position": 4,
             "text": "A numbered position."
+          },
+          {
+            "id": "untitled",
+            "retrievable": true,
+            "text": "No title."
           }
         ],
         "cast": [
-          {},
+          {
+            "player": true
+          },
           {
             "character": "a"
           }
@@ -94,6 +101,40 @@
             "type": "int",
             "max": "rep",
             "description": "a bound naming a variable"
+          },
+          {
+            "id": "colour",
+            "type": "enum",
+            "description": "d"
+          },
+          {
+            "id": "flag",
+            "type": "bool",
+            "values": [
+              "yes"
+            ],
+            "description": "d"
+          },
+          {
+            "id": "count",
+            "type": "int",
+            "labels": {
+              "1": "One"
+            },
+            "description": "d"
+          },
+          {
+            "id": "name",
+            "type": "string",
+            "min": 0,
+            "description": "d"
+          },
+          {
+            "id": "items",
+            "type": "int",
+            "per": "*",
+            "initial": 1,
+            "description": "d"
           }
         ]
       }
@@ -108,6 +149,10 @@
           "UNKNOWN_CHARACTER"
         ],
         "includes": [
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/cast/0"
+          },
           {
             "code": "SCHEMA",
             "at": "/scenarios/0/entries/0/chance"
@@ -146,6 +191,10 @@
           },
           {
             "code": "SCHEMA",
+            "at": "/scenarios/0/entries/8"
+          },
+          {
+            "code": "SCHEMA",
             "at": "/scenarios/0/variables/0/oneWay"
           },
           {
@@ -159,6 +208,26 @@
           {
             "code": "SCHEMA",
             "at": "/scenarios/0/variables/3/max"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/4"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/5/values"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/6/labels"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/7/min"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/variables/8/initial"
           }
         ]
       }
