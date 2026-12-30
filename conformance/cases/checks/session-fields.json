@@ -42,23 +42,23 @@
       "type": "check",
       "expect": {
         "codes": [
-          "UNKNOWN_FIELD"
+          "SCHEMA"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_FIELD",
+            "code": "SCHEMA",
             "at": "header/players"
           },
           {
-            "code": "UNKNOWN_FIELD",
+            "code": "SCHEMA",
             "at": "header/boundaries"
           },
           {
-            "code": "UNKNOWN_FIELD",
+            "code": "SCHEMA",
             "at": "message:1/changes"
           },
           {
-            "code": "UNKNOWN_FIELD",
+            "code": "SCHEMA",
             "at": "message:1/activated"
           }
         ]

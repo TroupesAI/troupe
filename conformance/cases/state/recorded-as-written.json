@@ -1,5 +1,5 @@
 {
-  "description": "Recorded values keep their range, membership and order even when they break the current declaration's bounds, choices or instructions to writers (Format 8.1, 8.6, 11.6).",
+  "description": "Recorded values keep their range, membership and order even when they break the current declaration's bounds, choices or instructions to writers (Format 8.1, 8.6, 9, 11.6).",
   "story": {
     "kind": "story",
     "scenarios": [
@@ -24,7 +24,10 @@
               "one",
               "two"
             ],
-            "oneWay": true
+            "oneWay": true,
+            "labels": {
+              "lost": "Lost phase"
+            }
           },
           {
             "id": "tags",
@@ -38,7 +41,10 @@
             "initial": [
               "shy"
             ],
-            "oneWay": true
+            "oneWay": true,
+            "labels": {
+              "unknown": "Retired"
+            }
           },
           {
             "id": "secret",
@@ -152,6 +158,13 @@
           "unknown"
         ]
       }
+    },
+    {
+      "type": "macro",
+      "name": "labels outside the current choices have no effect",
+      "text": "{{state.phase}} / {{state.tags}}",
+      "at": "3",
+      "expect": "lost / unknown"
     }
   ]
 }

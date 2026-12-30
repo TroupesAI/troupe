@@ -282,11 +282,11 @@
       "type": "check",
       "expect": {
         "codes": [
-          "INVALID_VALUE"
+          "SCHEMA"
         ],
         "includes": [
           {
-            "code": "INVALID_VALUE",
+            "code": "SCHEMA",
             "at": "message:1/set/state.bag"
           }
         ]

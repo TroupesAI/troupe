@@ -201,7 +201,7 @@
       "expect": "attic | Pat, Ann, bea | bea"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "opening == 'old' && scene.location == 'attic' && 'bea' in scene.present",
       "expect": true

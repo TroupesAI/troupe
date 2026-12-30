@@ -173,7 +173,7 @@
       }
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "o1",
       "expr": "opening == 'o' && state.hp == 7",
       "expect": true

@@ -69,32 +69,32 @@
       "type": "check",
       "expect": {
         "codes": [
-          "CEL_ERROR",
-          "UNKNOWN_MACRO"
+          "CONDITION_ERROR",
+          "INVALID_MACRO"
         ],
         "includes": [
           {
-            "code": "CEL_ERROR",
+            "code": "CONDITION_ERROR",
             "at": "/characters/0/entries/0/when"
           },
           {
-            "code": "CEL_ERROR",
+            "code": "CONDITION_ERROR",
             "at": "/worlds/0/entries/0/when"
           },
           {
-            "code": "CEL_ERROR",
+            "code": "CONDITION_ERROR",
             "at": "/scenarios/0/entries/1/when"
           },
           {
-            "code": "UNKNOWN_MACRO",
+            "code": "INVALID_MACRO",
             "at": "/characters/0/description"
           },
           {
-            "code": "UNKNOWN_MACRO",
+            "code": "INVALID_MACRO",
             "at": "/worlds/0/description"
           },
           {
-            "code": "UNKNOWN_MACRO",
+            "code": "INVALID_MACRO",
             "at": "/scenarios/0/premise"
           }
         ]

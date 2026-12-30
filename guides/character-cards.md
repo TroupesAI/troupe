@@ -22,27 +22,27 @@ Before combining cards, move secrets out of each `description` into that charact
 | `extensions.talkativeness` | `ext` |
 | `creator_notes`, `tags`, `creator`, `character_version` | The scenario's `briefing`; the story's `tags`, `authors`, `version` |
 | `source` | Links in `about` |
-| `assets` icon / background | `avatar` / a location `image`; other assets in `ext`. Embed each picture or include it in the package (Format 12.2). If only a link is available, keep it in `ext` |
+| Portraits and backgrounds in `assets` | Use `avatar` for the main icon, `images` for alternate portraits with descriptive tags and a location's `image` for its background. Keep unmapped assets in `ext` |
+| Attachments in greetings or messages | Use `image`, `audio` or `video` parts. Embed each asset or include it in the package (Format 12.2). If only a link is available, keep it in `ext` |
 | Lorebook entries | Character entries. For a shared book, use a world named after the book and check each entry's audience |
 | `keys`; `constant` or `@@activate`; `enabled: false` or `@@dont_activate` without `@@activate` | Map keys to `keywords`. For `constant` or `@@activate`, omit both `keywords` and `retrievable`. Mark disabled entries `disabled`, as well as entries without keys that are neither constant, vectorized nor marked `@@activate` |
-| SillyTavern regex keys `/p/flags` | Keep only the flags `i`, `m` and `s`. Rewrite unsupported patterns (Format 14), such as a lookahead or a backreference, or keep them in `ext`. Disable the entry if dropping a condition would make it activate more often |
-| `case_sensitive`, `match_whole_words: false` | A regex keyword of the escaped key: `/key/` when case-sensitive, else `/key/i`, with `\b` before and after it for whole words, which suits keys in ASCII letters |
-| `secondary_keys` AND ANY / NOT ANY / AND ALL / NOT ALL, `@@additional_keys`, `@@exclude_keys` | `when` with `hit()`: `hit('a') \|\| hit('b')`, `!hit('a') && !hit('b')`, `hit('a') && hit('b')`, `!(hit('a') && hit('b'))` |
+| Regex keys, literal leading or trailing stars in primary or secondary keys, `case_sensitive`, `match_whole_words: false` | Convert only equivalent matches. For a case-insensitive substring, use `*word*` if the folding rules agree (Format 7.2). Slashes are literal. Preserve unsupported tests in `ext`, disable the entry and flag it for review. Dropping the last key can make lore unconditional |
+| Nonempty `secondary_keys` AND ANY / NOT ANY / AND ALL / NOT ALL, `@@additional_keys`, `@@exclude_keys` | `when` with `hit()`: `hit('a') \|\| hit('b')`, `!hit('a') && !hit('b')`, `hit('a') && hit('b')`, `!(hit('a') && hit('b'))` |
 | `insertion_order` | the entry's place in `entries` |
 | `priority` | `priority`, rescaled to 0–100 |
 | Position before/after character | `"context"` |
 | Position `@D` at a depth, `@@depth` | `depth` |
 | `scan_depth`, `@@scan_depth` | Keep in `ext`. Keywords scan this round and the last, up to 20 messages (Format 7.2) |
-| `probability`, unless `useProbability` is `false` | `chance` = probability (0–100) |
+| `probability`, unless `useProbability` is `false` | `chance` is a percentage (0–100) per round |
 | `group`, `group_weight`, `group_override`, `sticky`, `cooldown` | Keep in `ext`. Entries can now activate together or repeat. Flag conflicts for the author |
 | `vectorized` unless constant or marked `@@activate` | `retrievable`, with `title` from the entry's name or comment if available |
 | `delay` (in messages) | Keep in `ext`. A delay of N messages has no exact equivalent in rounds |
-| `@@activate_only_after N`, `@@activate_only_every N` | `when: "round >= N"`, `when: "round % N == 0"` if N counts player turns |
+| `@@activate_only_after N`, `@@activate_only_every N` | If N counts player turns, use a condition such as `round >= 5` or `round > 0 && round % 5 == 0` |
 | `@@is_greeting N` (0 is `first_mes`) | A scenario entry with `when: "opening == 'greeting_<N+1>'"`. Preserve the character's audience with `knownBy` |
 | `@@ignore_on_max_context` | `priority: 0` |
 | `{{char}}`, `{{user}}` in any case, such as `{{Char}}`; `{{// …}}` | `{{char}}`, `{{player}}`, `{{// …}}`, since SillyTavern macros ignore case |
 | `<char>`, `<bot>`, `<user>` in any case | `{{char}}`, `{{char}}`, `{{player}}` |
-| `{{pick:…}}`, `{{random:…}}`, with `:` or `::` | `{{pick::a::b}}`, split at `::`, or at unescaped commas when there is no `::`; outside roots it picks again each time the text resolves, unlike SillyTavern's stable `pick` |
+| `{{pick:…}}`, `{{random:…}}`, with `:` or `::` | Use `{{random::a::b}}` for a single choice in an opening or one per round in an entry. Split at `::` or at unescaped commas when there is no `::`. Flag changes to how long a choice lasts, especially SillyTavern's stable `pick`. Keep nested choices and those in other fields in `ext` |
 | Other macros, such as `{{time}}` and `{{roll:…}}` | Escaped as `\{{…}}`, or rewritten as plain text; the source is kept in `ext` |
 | Recursion, other decorators, regex scripts | Not mapped; the source is kept in `ext`. To replace recursion, add to an entry the keywords of the entries whose text mentions one of its keywords. |
 
@@ -63,7 +63,7 @@ Keep saved messages and session entries literal. When copying literal words into
 
 ## Exporting to Character Card V3
 
-A story's first character exports with a lossy mapping, the import table in reverse where it can be. The original story, exactly as it was, goes under `extensions.troupe`.
+A story's first character exports with a lossy mapping, the import table in reverse where it can be. The original story, exactly as it was, goes under `extensions.troupe`. Flag keywords that can't keep their meaning in the target reader, such as edge stars interpreted literally.
 
 | Troupe | Character Card V3 |
 | --- | --- |

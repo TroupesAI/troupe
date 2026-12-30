@@ -4,8 +4,8 @@
 //   - every TypeScript interface in the spec lists exactly its schema's properties;
 //   - the spec version agrees across the spec, the README, schema URLs, examples, documents in Markdown and cases;
 //   - every conformance case is named <area>/<topic>.json, matches conformance/case.schema.json, and the files it names exist,
-//     its check and parse tests list codes sorted and distinct, and its check tests and its parse tests given as text
-//     expect SCHEMA exactly when the schemas reject their input;
+//     its check and parse tests list codes sorted and distinct, and their expectations agree with the schemas
+//     for the current vocabulary;
 //   - cases with behavioral tests have inputs that pass the schemas, unknown properties included, and a
 //     check test that expects no codes, so a runner confirms the inputs conform;
 //   - relative Markdown links and #anchors resolve, and every "Format 7.2" in the documents, cases, schemas, scripts and
@@ -55,7 +55,7 @@ const examples: Record<string, string> = {
   "elena.troupe.json": block("### 1.4 A first example", "json"),
   "mira.troupe.json": block("### B.1 A companion with lore", "json"),
   "lantern-heist/story.json": block("### B.2 A story", "json"),
-  "lantern-heist/sessions/heist.troupe-session.jsonl": block("### B.3 Session", "text"),
+  "lantern-heist/session.jsonl": block("### B.3 Session", "text"),
 };
 const writeExamples = process.argv.includes("--write-examples");
 for (const [name, text] of Object.entries(examples)) {
@@ -191,43 +191,28 @@ for (const f of cases) {
   schemaCodes(path, value);
 }
 
-// A case's expected codes agree with the schemas: SCHEMA is expected exactly when an input fails them with its unknown
-// properties removed (Format 13). Covers check tests and parse tests of a single JSON document or session.
-function schemaFails(name: string, value: unknown): boolean {
-  const v = validator(name);
-  const doc = structuredClone(value);
-  while (!v(doc)) {
-    const unknown = (v.errors ?? []).filter((e) => e.keyword === "additionalProperties");
-    if (!unknown.length) return true;
-    for (const e of unknown) {
-      const path = e.instancePath.split("/").slice(1).map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~"));
-      delete path.reduce((o: any, k) => o[k], doc)[e.params.additionalProperty];
-    }
-  }
-  return false;
-}
+// Check structural expectations against the closed schemas. Raw inputs can also fail before schema validation.
 function schemaCodes(path: string, c: Record<string, any>) {
   const withVersion = (o: Record<string, unknown>) => ({ troupe: version, ...o });
   const story = c.storyFile ? JSON.parse(read(join(dirname(path), c.storyFile))) : withVersion(c.story ?? { kind: "story" });
-  const lines = (text: string): unknown[] | undefined => {
+  // The synthetic newer minor adds annotation (conformance/README.md section 3.6).
+  const knownFields = (key: string, value: unknown) => key === "annotation" ? undefined : value;
+  const lines = (text: string, reviver?: typeof knownFields): unknown[] | undefined => {
     try {
-      return text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l));
+      return text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l, reviver));
     } catch {
       return undefined; // a raw file with unreadable lines; parse tests cover it
     }
   };
   const session = c.sessionFile ? lines(read(join(dirname(path), c.sessionFile))) : c.session && [withVersion(c.session.header), ...c.session.messages];
+  const schemaFails = (name: string, value: unknown) => !validator(name)(value);
   const sessionFails = (lines: unknown[]) =>
     schemaFails("session-header.schema.json", lines[0]) || lines.slice(1).some((m) => schemaFails("message.schema.json", m));
   // behavioral tests need conforming inputs (conformance/README.md section 2)
   if ((c.tests as Record<string, any>[]).some((t) => !["check", "parse"].includes(t.type))) {
-    const invalid = (name: string, value: unknown) => !validator(name)(value);
     if (c.sessionFile && session === undefined) fail(`${path}: ${c.sessionFile} has unreadable lines`);
-    if (
-      invalid("story.schema.json", story) ||
-      (session && (invalid("session-header.schema.json", session[0]) || session.slice(1).some((m) => invalid("message.schema.json", m))))
-    )
-      fail(`${path}: behavioral tests need inputs that pass the schemas, unknown properties included`);
+    if (schemaFails("story.schema.json", story) || (session && sessionFails(session)))
+      fail(`${path}: behavioral tests need inputs that pass the schemas`);
     const checks = (c.tests as Record<string, any>[]).filter((t) => t.type === "check");
     if (!checks.length) fail(`${path}: behavioral tests need a check test that expects no codes`);
     for (const t of checks)
@@ -235,7 +220,7 @@ function schemaCodes(path: string, c: Record<string, any>) {
   }
   (c.tests as Record<string, any>[]).forEach((t, i) => {
     const where = `${path}: test ${i + 1}${t.name ? ` (${t.name})` : ""}`;
-    if (t.type === "root")
+    if (t.type === "root" && !t.expect.writeError)
       validate("message.schema.json", { id: "root", from: "system", opening: t.opening, ...t.expect }, where);
     const codes: string[] | undefined = t.expect?.codes;
     if (codes && codes.some((code, j) => j > 0 && codes[j - 1] >= code)) fail(`${where}: codes aren't sorted and distinct`);
@@ -243,20 +228,14 @@ function schemaCodes(path: string, c: Record<string, any>) {
     if (t.type === "check" && codes && (session !== undefined || !c.sessionFile))
       fails = schemaFails("story.schema.json", story) || (session ? sessionFails(session) : false);
     else if (t.type === "parse" && typeof t.text === "string" && t.kind !== "package") {
-      if (!codes || codes.some((code) => code === "UNREADABLE" || code === "UNSUPPORTED_VERSION")) return;
-      const schema = t.kind === "story" ? "story.schema.json" : undefined;
-      try {
-        if (schema) fails = schemaFails(schema, JSON.parse(t.text));
-      } catch {
-        return;
-      }
-      if (!schema) {
-        const parsed = lines(t.text);
-        if (!parsed) return;
+      if (!codes || codes.some((code) => ["UNREADABLE", "UNSUPPORTED_VERSION", "UNSUPPORTED_OR_INVALID"].includes(code))) return;
+      const reviver = t.reader && t.expect.rewrite ? knownFields : undefined;
+      if (t.kind === "story") fails = schemaFails("story.schema.json", JSON.parse(t.text, reviver));
+      else {
+        const parsed = lines(t.text, reviver);
+        if (!parsed) return fail(`${where}: expected a readable session`);
         fails = sessionFails(parsed);
       }
-      if (fails !== codes.includes("SCHEMA")) fail(`${where}: the schemas ${fails ? "reject" : "accept"} the input, but SCHEMA is ${fails ? "not " : ""}expected`);
-      return;
     }
     if (fails !== undefined && codes && fails !== codes.includes("SCHEMA"))
       fail(`${where}: the schemas ${fails ? "reject" : "accept"} the input, but SCHEMA is ${fails ? "not " : ""}expected`);

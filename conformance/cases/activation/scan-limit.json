@@ -309,7 +309,7 @@
       }
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "message 2 is the 20th from the end",
       "at": "23",
       "expr": "hit('lantern')",
@@ -317,7 +317,7 @@
       "char": "ann"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the 21st",
       "at": "24",
       "expr": "hit('lantern')",

@@ -261,9 +261,9 @@
       "expect": "{{player}}"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "7",
-      "expr": "player == 'quin' && scene.players == ['ann', 'quin']",
+      "expr": "player == 'quin' && size(scene.players) == 2 && 'ann' in scene.players && 'quin' in scene.players",
       "expect": true
     }
   ]

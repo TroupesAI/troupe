@@ -1,7 +1,7 @@
 {
   "description": "Mara takes the boss seat. A choice of opening changes the scene. Alternative replies record independent changes (Format Appendix B.2 and B.3, 7.4, 8.6, 9, 10, 11.5).",
   "storyFile": "../../../examples/lantern-heist/story.json",
-  "sessionFile": "../../../examples/lantern-heist/sessions/heist.troupe-session.jsonl",
+  "sessionFile": "../../../examples/lantern-heist/session.jsonl",
   "tests": [
     {
       "type": "check",
@@ -123,21 +123,21 @@
       "expect": "The last bell to ring was the 7th. The plan: Slip in unseen."
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the guards entry's condition on the rooftops",
       "at": "3",
       "expr": "'manor' in scene.within",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the patrol entry's condition",
       "at": "4",
       "expr": "scene.location == 'rooftops'",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the late entry's condition",
       "at": "4",
       "expr": "state.bell >= 10",

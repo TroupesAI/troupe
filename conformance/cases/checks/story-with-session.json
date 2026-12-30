@@ -48,16 +48,15 @@
       "type": "check",
       "expect": {
         "codes": [
-          "UNKNOWN_CHARACTER",
-          "UNKNOWN_STATE_KEY"
+          "UNKNOWN_REFERENCE"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/1/openings/0/set/state.missing"
           },
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/entries/0/knownBy/0"
           }
         ]

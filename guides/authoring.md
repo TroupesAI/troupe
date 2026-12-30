@@ -18,6 +18,26 @@ For a change on one branch, add an entry to the message where it begins. A sessi
 
 A later message can replace the plan by adding an entry with the same ID, or end it with `"drop": ["session/route"]`. A replacement goes last. A message can also end a story entry, for example `"drop": ["worlds/veyra/guards"]` if the guards have deserted. Drops take effect before additions on that message (Format 11.3).
 
+### Portraits and attachments
+
+Use `avatar` for a character's main portrait. Describe alternate portraits in `images` with tags such as `["nervous", "guard uniform"]`. An app can choose a portrait from these hints.
+
+Add an image, sound or video to an opening or message as a part. This example uses a recording from the same package.
+
+```json
+{ "type": "audio", "src": "sounds/bell.mp3", "alt": "The harbor bell tolls seven times." }
+```
+
+Give each clip a description for readers who can't play it. To trigger lore with the word "bell", put it in a text part. Keywords skip `alt` (Format 7.2, 12.2).
+
+### Sharing a story or a session
+
+For a story with separate media files, put `story.json` and its media in a `.troupe` ZIP. To share a session, put `session.jsonl` and its media in a `.troupe-session` ZIP. Include the story and its media too if you want the recipient to have the same defaults (Format 11.6, 12.1).
+
+Keep a copy of a newer file before renaming IDs in an older editor. It preserves unfamiliar fields but cannot update references inside them (Format 13).
+
+Make a fresh package for publication. An editor preserves extra files on a rewrite, and even a story package can carry private data in those files or in `ext`. Check what you're including.
+
 ### Goals and arcs
 
 A scenario `enum` `phase` tracks where play stands, and a model moves it on when its description says a phase is done:
@@ -35,6 +55,12 @@ Give each phase its own goals with entries in the scenario.
 ```
 
 `oneWay` tells the model to move only forward through `values`. For an event like Kai's confession, use a one-way `bool`. Keep it in Kai's `variables` so its description doesn't reveal his secret (Format Appendix B.2).
+
+### Chance and lasting consequences
+
+For a passing detail, use `{{random::rain::fog::clear skies}}` in a story entry. Repeating an option increases its odds. To skip the detail some rounds, give the entry a `chance` below 100.
+
+If rain closes the road, record the closure in state or a message. A new round brings a fresh choice, and an app reopening the session may draw differently (Format 7.2, 9).
 
 ### Relationships
 
@@ -67,6 +93,8 @@ A `set` without `values` holds free-form items like `["rope", "a silver chalice"
 ```
 
 `{{state.inventory['silver chalice']}}` shows 1. Leave the torch out of the next inventory to remove it. Its count still reads 0, but `'torch' in state.inventory` becomes false.
+
+A long inventory can exceed the 20,000-character substitution budget. Use a specific key in an opening where possible. If an opening exceeds the budget or the complete message would exceed 32 MiB, it cannot be saved (Format 9, 14).
 
 ### Rosters and newcomers
 

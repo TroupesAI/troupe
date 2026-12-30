@@ -9,7 +9,7 @@
         {
           "id": "p",
           "name": "Pat",
-          "description": "Pat, {{nope}}."
+          "description": "Pat, {{own.nope}}."
         }
       ]
     },
@@ -44,20 +44,20 @@
       "type": "check",
       "expect": {
         "codes": [
-          "CEL_ERROR",
-          "UNKNOWN_MACRO"
+          "CONDITION_ERROR",
+          "INVALID_MACRO"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_MACRO",
+            "code": "INVALID_MACRO",
             "at": "header/characters/0/description"
           },
           {
-            "code": "CEL_ERROR",
+            "code": "CONDITION_ERROR",
             "at": "message:1/entries/0/when"
           },
           {
-            "code": "CEL_ERROR",
+            "code": "CONDITION_ERROR",
             "at": "message:1/entries/1/when"
           }
         ]

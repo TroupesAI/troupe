@@ -1,5 +1,5 @@
 {
-  "description": "Parsing scans once from left to right. Unknown forms, braces, comments, escapes and picks leave different text behind (Format 9).",
+  "description": "Scanning proceeds left to right through unknown forms, comments, escapes and random options (Format 9).",
   "story": {
     "kind": "story",
     "characters": [
@@ -118,16 +118,20 @@
       "name": "spaces in options are kept, and options split at each :: from the left",
       "for": "ann",
       "at": "1",
-      "text": "[{{pick::a b::a b}}] {{pick:::x:::x}}",
-      "expect": "[a b] :x"
+      "text": "[{{random::a b::c}}] {{random:::x:::y}}",
+      "draws": [
+        0,
+        1
+      ],
+      "expect": "[a b] :y"
     },
     {
       "type": "macro",
-      "name": "a pick has at least two options, none empty",
+      "name": "an unknown form leaves inner macros visible",
       "for": "ann",
       "at": "1",
-      "text": "{{pick::a}} {{pick::a::}} {{pick::::a}} {{pick::x::}}}",
-      "expect": "{{pick::a}} {{pick::a::}} {{pick::::a}} {{pick::x::}}}"
+      "text": "{{pick::a::b}} {{future::{{player}}}}",
+      "expect": "{{pick::a::b}} {{future::Pat}}"
     },
     {
       "type": "macro",

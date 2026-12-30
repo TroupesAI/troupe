@@ -1,6 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Troupe conformance case",
+  "$defs": {
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
   "description": "The shape of a case file (conformance/README.md). Checked by bun run check.",
   "type": "object",
   "additionalProperties": false,
@@ -56,7 +65,7 @@
             "enum": [
               "state",
               "macro",
-              "cel",
+              "condition",
               "check",
               "parse",
               "knows",
@@ -148,6 +157,9 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "draws": {
+                  "$ref": "#/$defs/options"
+                },
                 "part": {
                   "type": "object",
                   "additionalProperties": false,
@@ -199,7 +211,7 @@
             "if": {
               "properties": {
                 "type": {
-                  "const": "cel"
+                  "const": "condition"
                 }
               },
               "required": [
@@ -214,7 +226,7 @@
               ],
               "properties": {
                 "type": {
-                  "const": "cel"
+                  "const": "condition"
                 },
                 "name": {
                   "type": "string"
@@ -355,11 +367,35 @@
                   "type": "object",
                   "additionalProperties": false,
                   "properties": {
+                    "package": {
+                      "enum": [
+                        "story",
+                        "session"
+                      ]
+                    },
+                    "documents": {
+                      "type": "object",
+                      "propertyNames": {
+                        "enum": [
+                          "story.json",
+                          "session.jsonl"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
                     "codes": {
                       "type": "array",
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "rewrite": {
+                      "const": true
                     }
                   },
                   "required": [
@@ -378,6 +414,10 @@
                 },
                 "base64": {
                   "type": "string"
+                },
+                "reader": {
+                  "type": "string",
+                  "pattern": "^1\\.(0|[1-9][0-9]*)$"
                 }
               },
               "oneOf": [
@@ -503,6 +543,9 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "draws": {
+                  "$ref": "#/$defs/options"
+                },
                 "players": {
                   "type": "array",
                   "items": {
@@ -517,9 +560,6 @@
                 "expect": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": [
-                    "set"
-                  ],
                   "properties": {
                     "set": {
                       "type": "object",
@@ -535,7 +575,26 @@
                       "items": {
                         "type": "object"
                       }
+                    },
+                    "writeError": {
+                      "const": true
                     }
+                  },
+                  "if": {
+                    "required": [
+                      "writeError"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "set": false,
+                      "content": false
+                    }
+                  },
+                  "else": {
+                    "required": [
+                      "set"
+                    ]
                   }
                 }
               }
@@ -571,6 +630,14 @@
                 "for": {
                   "type": "string",
                   "minLength": 1
+                },
+                "draws": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 100
+                  }
                 },
                 "retrieved": {
                   "type": "array",

@@ -149,20 +149,20 @@
       }
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "2",
       "expr": "!('torch' in state.inv) && 'Rope' in state.inv && state.inv['silver chalice'] == 1 && size(state.inv) == 3",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "keys the maps don't hold",
       "at": "2",
       "expr": "state.inv.torch == 0 && state.inv['torch'] == 0 && !('x' in state.marks.wall)",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the default of an int is 0 raised to min",
       "at": "2",
       "expr": "state.charges.wand == 2",
@@ -194,7 +194,7 @@
       "expect": "1 2 3 4"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "3",
       "expr": "state.inv['a\\'key'] == 1 && state.inv[\"x\\\"y\"] == 2 && state.inv['a\\\\b'] == 3 && state.inv['c::}}'] == 4",
       "expect": true
@@ -204,6 +204,16 @@
       "at": "3",
       "text": "{{state.inv}}",
       "expect": "a'key: 1, a\\b: 3, c::}}: 4, h_i: 5, x\"y: 2"
+    },
+    {
+      "type": "macro",
+      "name": "delimiters in a quoted key and comment do not split a choice",
+      "at": "3",
+      "text": "{{random::{{state.inv['c::}}']}}{{// ::}}::none}}",
+      "draws": [
+        0
+      ],
+      "expect": "4"
     }
   ]
 }

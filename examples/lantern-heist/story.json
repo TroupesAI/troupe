@@ -58,7 +58,8 @@
         { "id": "deal", "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
         { "id": "rattled", "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
       ],
-      "avatar": "kai.webp"
+      "avatar": "kai.webp",
+      "images": [{ "src": "kai-guard.webp", "tags": ["nervous", "guard uniform"] }]
     }
   ],
 
@@ -112,7 +113,7 @@
         { "id": "clock", "text": "The last bell to ring was the {{state.bell}}th. The plan: {{state.approach}}." },
         { "id": "late", "position": "system", "when": "state.bell >= 10", "text": "Time is short. Every exchange should cost the crew something." },
         { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." },
-        { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." },
+        { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below, {{random::laughing::calling for {{player}}}}." },
         { "id": "key_known", "when": "characters.elena.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
         { "id": "betrayed", "knownBy": ["elena"], "when": "characters.kai.confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
         { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal to the crew if asked directly." }

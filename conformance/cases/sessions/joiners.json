@@ -342,7 +342,7 @@
       ]
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "5",
       "expr": "hit('guest: look') && !hit('Kim: look')",
       "expect": true,

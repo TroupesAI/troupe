@@ -1,5 +1,5 @@
 {
-  "description": "Character and world text may read the scene and own variables. Unknown names and the keys .char and .player stay literal. Missing cast members have no value (Format 8.2, 8.3, 9).",
+  "description": "Character and world text may read the scene and own variables. Missing cast members have no value (Format 8.2, 8.3, 9).",
   "story": {
     "kind": "story",
     "characters": [
@@ -128,42 +128,29 @@
     {
       "type": "macro",
       "at": "1",
-      "text": "{{state.bell}} {{characters.ann.nerve}} {{worlds.w.tide}} {{own.bell}}",
-      "expect": "6 2 4 {{own.bell}}"
+      "text": "{{state.bell}} {{characters.ann.nerve}} {{worlds.w.tide}}",
+      "expect": "6 2 4"
     },
     {
       "type": "macro",
       "at": "1",
-      "text": "{{own.nerve}} {{scene.location}} {{state.bell}} {{characters.ann.nerve}}",
+      "text": "{{own.nerve}} {{scene.location}}",
       "owner": "ann",
-      "expect": "2 Hall {{state.bell}} {{characters.ann.nerve}}"
+      "expect": "2 Hall"
     },
     {
       "type": "macro",
       "at": "1",
-      "text": "{{own.tide}} {{scene.location}} {{worlds.w.tide}}",
+      "text": "{{own.tide}} {{scene.location}}",
       "owner": "w",
-      "expect": "4 Hall {{worlds.w.tide}}"
+      "expect": "4 Hall"
     },
     {
       "type": "macro",
       "at": "1",
       "for": "ann",
-      "text": "{{state.trust.ann}} {{state.trust[char]}} {{state.trust[player]}}",
-      "expect": "70 70 50"
-    },
-    {
-      "type": "macro",
-      "at": "1",
-      "for": "ann",
-      "text": "{{state.trust[speaker]}} {{state.trust['ann']}} {{state.trust[ann]}} {{state.trust.char}} {{state.trust.player}}",
-      "expect": "{{state.trust[speaker]}} 70 {{state.trust[ann]}} {{state.trust.char}} {{state.trust.player}}"
-    },
-    {
-      "type": "macro",
-      "at": "1",
-      "text": "{{state.nope}} {{characters.ann.nope}} {{scene.within}} {{state}}",
-      "expect": "{{state.nope}} {{characters.ann.nope}} {{scene.within}} {{state}}"
+      "text": "{{state.trust.ann}} {{state.trust[char]}} {{state.trust[player]}} {{state.trust['ann']}}",
+      "expect": "70 70 50 70"
     },
     {
       "type": "macro",

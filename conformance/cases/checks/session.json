@@ -1,5 +1,5 @@
 {
-  "description": "Head and parent references must resolve within the session, even without the story (Format 11, 11.1, 15.3). A parent cannot point forward.",
+  "description": "Head and parent references must resolve within a session. A message cannot point forward and header locations cannot form a cycle (Format 11, 11.1, 15.3).",
   "session": {
     "header": {
       "kind": "session",
@@ -54,21 +54,32 @@
       "type": "check",
       "expect": {
         "codes": [
-          "UNKNOWN_MESSAGE"
+          "UNKNOWN_REFERENCE"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_MESSAGE",
+            "code": "UNKNOWN_REFERENCE",
             "at": "header/head"
           },
           {
-            "code": "UNKNOWN_MESSAGE",
+            "code": "UNKNOWN_REFERENCE",
             "at": "message:2/parent"
           },
           {
-            "code": "UNKNOWN_MESSAGE",
+            "code": "UNKNOWN_REFERENCE",
             "at": "message:3/parent"
           }
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "kind": "session",
+      "name": "a cycle in the header",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"session\",\"id\":\"play\",\"scenario\":\"s\",\"worlds\":[{\"id\":\"w\",\"name\":\"Town\",\"locations\":[{\"id\":\"a\",\"name\":\"A\",\"parent\":\"b\"},{\"id\":\"b\",\"name\":\"B\",\"parent\":\"a\"}]}]}",
+      "expect": {
+        "codes": [
+          "UNKNOWN_REFERENCE"
         ]
       }
     }

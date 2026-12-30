@@ -2,7 +2,9 @@
 
 An open file format for AI roleplay: characters, the worlds they live in, the scenarios that bring them together, and sessions: scenarios as people play them, with their state and every change recorded.
 
-**Status:** v0.16 draft. Breaking changes are allowed until 1.0, which is tagged once none is pending and the conformance suite covers the spec.
+**Status:** v0.16 draft. Breaking changes are allowed until 1.0. Draft readers accept only their own version.
+
+Before 1.0 we require [two interchange checks](conformance/README.md#5-interchange-before-10). A fresh implementation in troupe-go must pass the suite, and the platform must export real sessions, import them and export again without losing the record.
 
 ## A first look
 

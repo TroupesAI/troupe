@@ -243,7 +243,7 @@
       "expect": "Pat: 0, Ann: 0, Bea: 5"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "state.leader == 'bea' && state.nobody == '' && state.word == state.suspect",
       "expect": true

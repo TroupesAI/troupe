@@ -1,10 +1,9 @@
 {
-  "description": "Versions (Format 13, 15.3), against this 0.16 document: a file of any other version, minor or major, is UNSUPPORTED_VERSION and reported with that code only, judged by nothing this version defines past being I-JSON within the size and nesting limits, and a session past its header not read; a troupe value that isn't major.minor fails the schema instead",
+  "description": "Drafts accept only their own version. A different major or unsupported draft stops at the version, even if the rest would fail other checks (Format 13, 15.3).",
   "tests": [
     {
       "type": "parse",
       "name": "an older minor, which also fails this version's kind and schema",
-      "note": "0.14 called a story a bundle. The kind would make it UNREADABLE, the empty tags SCHEMA and mystery an UNKNOWN_FIELD in a 0.16 story.",
       "kind": "story",
       "text": "{\"troupe\":\"0.14\",\"kind\":\"bundle\",\"tags\":[],\"mystery\":true}",
       "expect": {
@@ -89,6 +88,16 @@
         "codes": [
           "UNSUPPORTED_VERSION"
         ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a draft rewrite retains extension data on nested objects",
+      "kind": "story",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"ext\":{\"org.example.notes\":null},\"characters\":[{\"id\":\"ann\",\"name\":\"Ann\",\"description\":\"Ann.\",\"ext\":{\"org.example.notes\":{\"a\":[false,1,\"x\"]}}}]}",
+      "expect": {
+        "codes": [],
+        "rewrite": true
       }
     }
   ]
