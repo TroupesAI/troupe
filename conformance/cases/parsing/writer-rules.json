@@ -1,5 +1,5 @@
 {
-  "description": "Schema checks on defaults, empty values, IDs, entries, variables, state keys, messages and extensions (Format 2.2, 2.3, 6.1, 7, 8.1, 8.3, 8.5, 11.1, 11.3, 13).",
+  "description": "Schema checks on defaults, empty values, IDs, entries, variables, state keys, messages, media and extensions (Format 2.2, 2.3, 6.1, 7, 8.1, 8.3, 8.5, 11.1, 11.3, 12.2, 13).",
   "tests": [
     {
       "type": "parse",
@@ -85,6 +85,16 @@
     },
     {
       "type": "parse",
+      "name": "tagged portraits without an avatar, sound and video survive a rewrite",
+      "kind": "story",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"characters\":[{\"id\":\"a\",\"name\":\"Ann\",\"description\":\"Ann.\",\"images\":[{\"src\":\"data:image/png;base64,AAAA\",\"tags\":[\"calm\",\"red jacket\"]}]}],\"scenarios\":[{\"id\":\"s\",\"openings\":[{\"id\":\"o\",\"content\":[{\"type\":\"audio\",\"src\":\"data:audio/mp4;base64,AAAA\"},{\"type\":\"audio\",\"src\":\"data:audio/wav;base64,AA==\"},{\"type\":\"video\",\"src\":\"data:video/mp4;base64,AAAA\"}]}]}]}",
+      "expect": {
+        "codes": [],
+        "rewrite": true
+      }
+    },
+    {
+      "type": "parse",
       "name": "a part of an unknown type is SCHEMA",
       "kind": "story",
       "text": "{\"troupe\": \"0.16\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"openings\": [{\"id\": \"o\", \"content\": [{\"type\": \"map\", \"text\": \"x\"}]}]}]}",
@@ -96,23 +106,23 @@
     },
     {
       "type": "parse",
-      "name": "an unknown property on an image part is UNKNOWN_FIELD",
+      "name": "an unknown property on an image part is SCHEMA",
       "kind": "story",
       "text": "{\"troupe\": \"0.16\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"openings\": [{\"id\": \"o\", \"content\": [{\"type\": \"image\", \"src\": \"data:image/png;base64,AAAA\", \"alt\": \"A map.\", \"caption\": \"x\"}]}]}]}",
       "expect": {
         "codes": [
-          "UNKNOWN_FIELD"
+          "SCHEMA"
         ]
       }
     },
     {
       "type": "parse",
-      "name": "an unknown property on an entry or a cast member is UNKNOWN_FIELD",
+      "name": "an unknown property on an entry or a cast member is SCHEMA",
       "kind": "story",
       "text": "{\"troupe\": \"0.16\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"cast\": [{\"seat\": \"you\", \"mood\": \"x\"}], \"entries\": [{\"id\": \"e\", \"text\": \"t\", \"mood\": \"y\"}]}]}",
       "expect": {
         "codes": [
-          "UNKNOWN_FIELD"
+          "SCHEMA"
         ]
       }
     },
@@ -215,7 +225,7 @@
     },
     {
       "type": "parse",
-      "name": "an ID that is a CEL reserved word",
+      "name": "a reserved word as an ID",
       "kind": "story",
       "text": "{\"troupe\": \"0.16\", \"kind\": \"story\", \"scenarios\": [{\"id\": \"s\", \"entries\": [{\"id\": \"loop\", \"text\": \"x\"}]}]}",
       "expect": {

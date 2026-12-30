@@ -135,7 +135,7 @@
       "expect": "3"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "expr": "state.whole == 8 && state.big == 9007199254740991 && state.small < 0",
       "expect": true
     },

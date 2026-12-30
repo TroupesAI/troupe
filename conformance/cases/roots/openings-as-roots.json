@@ -1,5 +1,5 @@
 {
-  "description": "Opening substitutions see the final state and run once. An empty result remains for required text and disappears for optional alt. A location can come from an unused world (Format 2.2, 6.3, 8.6, 9, 11.1).",
+  "description": "Opening choices and media descriptions resolve once against the final state. Empty text stays, empty alt disappears. A location can come from an unused world (Format 2.2, 6.3, 8.6, 9, 11.1, 12.2).",
   "story": {
     "kind": "story",
     "characters": [
@@ -65,7 +65,7 @@
               },
               {
                 "speaker": "you",
-                "text": "{{char}} picks {{pick::Rain::Rain}}. \\{{char}} {{state.mood}}."
+                "text": "{{char}} picks {{random::Rain::bell {{state.bell}}}}. \\{{char}} {{state.mood}}."
               },
               {
                 "text": "{{char}} waits."
@@ -74,13 +74,17 @@
                 "text": "{{// comment}}"
               },
               {
-                "type": "image",
-                "src": "data:image/png;base64,iVBORw0KGgo=",
-                "alt": "{{player}} at bell {{state.bell}}."
+                "type": "audio",
+                "src": "data:audio/mpeg;base64,AA==",
+                "alt": "{{char}} warns {{player}} at bell {{state.bell}}.",
+                "speaker": "ann",
+                "knownBy": [
+                  "you"
+                ]
               },
               {
-                "type": "image",
-                "src": "data:image/png;base64,iVBORw0KGgo=",
+                "type": "video",
+                "src": "data:video/webm;base64,+/8=",
                 "alt": "{{// no description}}"
               }
             ]
@@ -142,7 +146,7 @@
           },
           {
             "speaker": "you",
-            "text": "Pat picks Rain. {{char}} {{player}}."
+            "text": "Pat picks bell 8. {{char}} {{player}}."
           },
           {
             "text": "{{char}} waits."
@@ -151,13 +155,17 @@
             "text": ""
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo=",
-            "alt": "Pat at bell 8."
+            "type": "audio",
+            "src": "data:audio/mpeg;base64,AA==",
+            "alt": "Ann warns Pat at bell 8.",
+            "speaker": "ann",
+            "knownBy": [
+              "you"
+            ]
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo="
+            "type": "video",
+            "src": "data:video/webm;base64,+/8="
           }
         ]
       }
@@ -178,6 +186,9 @@
         "quin"
       ],
       "name": "opening value without a player choice",
+      "draws": [
+        0
+      ],
       "expect": {
         "set": {
           "scene.location": "hall",
@@ -214,13 +225,17 @@
             "text": ""
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo=",
-            "alt": "Pat at bell 7."
+            "type": "audio",
+            "src": "data:audio/mpeg;base64,AA==",
+            "alt": "Ann warns Pat at bell 7.",
+            "speaker": "ann",
+            "knownBy": [
+              "you"
+            ]
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo="
+            "type": "video",
+            "src": "data:video/webm;base64,+/8="
           }
         ]
       }
@@ -236,6 +251,9 @@
         "state.bell": 8
       },
       "name": "the player overrides the opening",
+      "draws": [
+        1
+      ],
       "expect": {
         "set": {
           "scene.location": "hall",
@@ -263,7 +281,7 @@
           },
           {
             "speaker": "you",
-            "text": "Pat picks Rain. {{char}} {{player}}."
+            "text": "Pat picks bell 8. {{char}} {{player}}."
           },
           {
             "text": "{{char}} waits."
@@ -272,13 +290,17 @@
             "text": ""
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo=",
-            "alt": "Pat at bell 8."
+            "type": "audio",
+            "src": "data:audio/mpeg;base64,AA==",
+            "alt": "Ann warns Pat at bell 8.",
+            "speaker": "ann",
+            "knownBy": [
+              "you"
+            ]
           },
           {
-            "type": "image",
-            "src": "data:image/png;base64,iVBORw0KGgo="
+            "type": "video",
+            "src": "data:video/webm;base64,+/8="
           }
         ]
       }
@@ -308,7 +330,7 @@
         "message": "1",
         "index": 1
       },
-      "expect": "Pat picks Rain. {{char}} {{player}}."
+      "expect": "Pat picks bell 8. {{char}} {{player}}."
     }
   ]
 }

@@ -7,7 +7,10 @@ const current = spec();
 ---
 
 <StarlightPage frontmatter={{ title: "Schemas", tableOfContents: false }}>
-  <p>The JSON Schemas of every version, described in <a href="/format/#A">Format Appendix A</a>.</p>
+  <p>
+    The <a href="/format/#A">JSON Schemas</a> check structure. See <a href="/format/#13">Format 13</a> for
+    version compatibility and <a href="/format/#15.3">Format 15.3</a> for checks beyond the schemas.
+  </p>
   {
     versions().map(({ version, files }) => (
       <>

@@ -1,12 +1,32 @@
 {
-  "description": "Schema failures in cast members, entries and variables (Format 6.1, 7, 8.1, 8.3, 15.3). The invalid ID in knownBy is also UNKNOWN_CHARACTER because every check runs on the document as written.",
+  "description": "Schema failures in cast members, entries, variables and media (Format 4, 6.1, 7, 8.1, 8.3, 12.2, 15.3).",
   "story": {
     "kind": "story",
     "characters": [
       {
         "id": "a",
         "name": "Ann",
-        "description": "Ann."
+        "description": "Ann.",
+        "images": [
+          {
+            "tags": [
+              "sad"
+            ]
+          },
+          {
+            "src": "data:image/png;base64,AAAA"
+          },
+          {
+            "src": "data:image/png;base64,AAAA",
+            "tags": []
+          },
+          {
+            "src": "data:audio/mp4;base64,AAAA",
+            "tags": [
+              "sad"
+            ]
+          }
+        ]
       }
     ],
     "scenarios": [
@@ -131,6 +151,41 @@
             "initial": 1,
             "description": "d"
           }
+        ],
+        "openings": [
+          {
+            "id": "o",
+            "content": [
+              {
+                "type": "audio",
+                "src": "data:video/mp4;base64,AAAA"
+              },
+              {
+                "type": "video",
+                "src": "data:audio/mp4;base64,AAAA"
+              },
+              {
+                "type": "image",
+                "src": "data:video/mp4;base64,AAAA"
+              },
+              {
+                "type": "audio",
+                "src": "data:audio/mp3;base64,AAAA"
+              },
+              {
+                "type": "video",
+                "src": "data:video/webm;base64,AA="
+              },
+              {
+                "type": "audio",
+                "src": "data:audio/wav;base64,AA=A"
+              },
+              {
+                "type": "audio",
+                "alt": "No sound."
+              }
+            ]
+          }
         ]
       }
     ]
@@ -140,8 +195,7 @@
       "type": "check",
       "expect": {
         "codes": [
-          "SCHEMA",
-          "UNKNOWN_CHARACTER"
+          "SCHEMA"
         ],
         "includes": [
           {
@@ -162,10 +216,6 @@
           },
           {
             "code": "SCHEMA",
-            "at": "/scenarios/0/entries/3/knownBy/0"
-          },
-          {
-            "code": "UNKNOWN_CHARACTER",
             "at": "/scenarios/0/entries/3/knownBy/0"
           },
           {
@@ -219,6 +269,50 @@
           {
             "code": "SCHEMA",
             "at": "/scenarios/0/variables/8/initial"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/characters/0/images/0"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/characters/0/images/1"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/characters/0/images/2/tags"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/characters/0/images/3/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/0/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/1/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/2/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/3/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/4/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/5/src"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/scenarios/0/openings/0/content/6"
           }
         ]
       }

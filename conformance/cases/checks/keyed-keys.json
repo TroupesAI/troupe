@@ -1,5 +1,5 @@
 {
-  "description": "An opening writes cast variables one key at a time and inventories as a whole (Format 8.3, 8.5, 15.3). An invalid state key is UNKNOWN_STATE_KEY regardless of value.",
+  "description": "An opening writes cast variables one key at a time and inventories as a whole (Format 8.3, 8.5, 15.3). An invalid state key is UNKNOWN_REFERENCE regardless of value.",
   "story": {
     "kind": "story",
     "characters": [
@@ -79,39 +79,39 @@
       "type": "check",
       "expect": {
         "codes": [
-          "UNKNOWN_STATE_KEY"
+          "UNKNOWN_REFERENCE"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.trust"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.trust.ghost"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.bag.gold"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/characters.ann.nerve.ann"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/characters.w.tide"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/worlds.ann.nerve"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/worlds.w.missing"
           },
           {
-            "code": "UNKNOWN_STATE_KEY",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.other"
           }
         ]

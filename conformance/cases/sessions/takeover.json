@@ -175,7 +175,7 @@
       "expect": "bea"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "2",
       "expr": "player == 'bea' && !('bea' in scene.present)",
       "expect": true

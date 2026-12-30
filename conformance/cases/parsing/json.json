@@ -43,6 +43,17 @@
     },
     {
       "type": "parse",
+      "name": "a repeated member name",
+      "kind": "story",
+      "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"tags\":[\"a\"],\"tags\":[\"b\"]}",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
       "name": "depth 64",
       "kind": "story",
       "text": "{\"troupe\":\"0.16\",\"kind\":\"story\",\"ext\":{\"a.b\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}",

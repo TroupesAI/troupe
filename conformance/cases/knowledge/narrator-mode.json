@@ -104,7 +104,7 @@
       ]
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "2",
       "expr": "hit('Silence')",
       "expect": false

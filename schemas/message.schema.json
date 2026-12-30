@@ -34,7 +34,8 @@
       "items": {
         "$ref": "story.schema.json#/$defs/part"
       },
-      "minItems": 1
+      "minItems": 1,
+      "maxItems": 1000
     },
     "at": {
       "$ref": "story.schema.json#/$defs/timestamp"
@@ -50,7 +51,8 @@
           "knownBy"
         ]
       },
-      "minItems": 1
+      "minItems": 1,
+      "maxItems": 100000
     },
     "drop": {
       "type": "array",
@@ -58,7 +60,8 @@
         "$ref": "story.schema.json#/$defs/entryRef"
       },
       "minItems": 1,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "maxItems": 1000
     },
     "hidden": {
       "type": "boolean"

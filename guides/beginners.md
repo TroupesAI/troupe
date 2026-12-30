@@ -90,7 +90,9 @@ An entry can be active only for someone who knows it (chapter 5).
 - **With `when`**, a condition must hold too, such as "only after the tenth bell" (chapter 6).
 - **With `retrievable`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
 
-Keywords scan up to the last 20 messages with content in those rounds, skipping hidden messages. Only text the recipient knows counts, including the speaker's name. Keywords match whole words and ignore case, so `vault` doesn't match `vaulted`. A pattern such as `/vaults?/i` matches both "vault" and "vaults" anywhere in the text.
+Keywords scan up to the last 20 messages with content in those rounds, skipping hidden messages. Only text the recipient knows counts, including the speaker's name. Keywords ignore case and normally match whole words. Use `vault` for the word alone, `vault*` for words like "vaulted" too, or `*vault*` for a match anywhere. Slashes are literal.
+
+Search treats `Ｋａｉ` like `Kai` and `²` like `2`. In some scripts a keyword can match inside a longer word. Both `Kai` in `Kaiは` and `本` in `日本語` match (Format 7.2).
 
 Suppose Mara has just asked "Is the vault still where you drew it?" and Elena is about to answer.
 
@@ -172,7 +174,7 @@ A heist needs a city, a target and a crew. A **world** is a setting that scenari
 - **The cast** lists who takes part. Here Mara takes the seat `boss`, so `boss` is her ID in the session. The story can use that ID before it knows her name. The cast's `notes` say what everyone knows about each role in this scenario.
 - **`premise`** is the situation. **`briefing`** is for the players, not the model.
 - **`set`** in an opening gives starting values, here the location. The location is state: text can name it, and conditions can test it (chapter 6).
-- **An opening without `content`**, like `gates`, records the initial scene without any text or images. The model can then write the first lines. A list of these works as a menu of starting points.
+- **An opening without `content`**, like `gates`, records the initial scene without any text or media. The model can then write the first lines. A list of these works as a menu of starting points.
 - **Presence.** Who is present is state too. Cast members start present unless marked `spoiler`. An opening can set `scene.present` to bring a spoiler onstage or leave others offstage.
 - **`priority`** (0 to 100, default 50) tells an app which entries matter most when space runs short. The lantern's danger, at 80, takes precedence over ordinary lore.
 
@@ -254,7 +256,7 @@ In a character's entries, `char` in a condition is that character's ID and `{{ch
 
 A character or world can read only its own variables. Put an entry that depends on both Kai and the clock in the scenario. It can read `characters.kai.nerve` and `state.bell`.
 
-**Conditions** such as `when` are short formulas in CEL. Here are some for the heist.
+An entry's **condition** (`when`) must be true for it to activate. Combine tests with `&&` (and), `||` (or) and `!` (not).
 
 | Condition | True when |
 | --- | --- |
@@ -262,7 +264,9 @@ A character or world can read only its own variables. Put an entry that depends 
 | `scene.location == 'vault'` | the scene is in the vault |
 | `state.trust.kai >= 80 && hour < 6` | Kai trusts the player's character and it is before 6 a.m. where they are |
 | `opening == 'gates' && round == 0` | the session started at the manor gates and the player hasn't written yet |
-| `hit('glass') && !hit('guard')` | in an entry: "glass" was mentioned and "guard" wasn't |
+| `hit('glass') && !hit('guard')` | "glass" was mentioned and "guard" wasn't |
+| `'kai' in scene.present && size(scene.present) == 2` | Kai has just one person with him |
+| `round > 0 && round % 5 == 0` | the round is 5, 10, 15 and so on |
 
 ## 7. Making things happen
 
@@ -282,7 +286,7 @@ Give this variable to Kai. Even the description of a shared variable would give 
 ```
 
 ```json
-{ "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." }
+{ "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below, {{random::laughing::calling for {{player}}}}." }
 ```
 
 ```json
@@ -290,7 +294,8 @@ Give this variable to Kai. Even the description of a shared variable would give 
 ```
 
 - **`twelfth`** is direction: once the twelfth bell rings, it tells the model to end the heist.
-- While the crew is on the rooftops, **`chance`** gives the patrol a 30% chance to activate for each model message. For half a percent, write `"chance": 0.5`.
+- On the rooftops, **`chance`** gives the patrol a 30% chance to activate each round. For half a percent, write `"chance": 0.5`.
+- **`random`** chooses what the guards are doing. Elena and Kai get the same choice for the whole round, even on a retry. If the second option wins, the text can read "A guard patrol passes below, calling for Mara."
 - **`betrayed`** checks Kai's variable to tell Elena how to react once he confesses.
 
 The full story, with its secrets, variables and entries in place, is [Format Appendix B.2](../spec/format.md#b2-a-story-the-lantern-heist), also in [`examples/lantern-heist/story.json`](../examples/lantern-heist/story.json); its second opening, `caught`, is written out in place of `gates`.

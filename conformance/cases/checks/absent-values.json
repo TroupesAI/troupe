@@ -23,7 +23,8 @@
             "keywords": null,
             "text": "y"
           }
-        ]
+        ],
+        "images": []
       }
     ],
     "scenarios": [
@@ -62,6 +63,10 @@
           {
             "code": "SCHEMA",
             "at": "/characters/0/aliases"
+          },
+          {
+            "code": "SCHEMA",
+            "at": "/characters/0/images"
           },
           {
             "code": "SCHEMA",

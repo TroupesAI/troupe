@@ -105,20 +105,20 @@
       }
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "state.time == 101 && characters.ann.time == 10 && worlds.w.time == 2 && state.ann == 7 && state.w == 4",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "own.time == 10",
       "self": "ann",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "own.time == 2",
       "self": "w",

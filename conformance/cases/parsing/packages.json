@@ -1,23 +1,15 @@
 {
-  "description": "Packages (Format 11.6, 12.3, 15.2, 15.3). The root holds story.json. Sessions anywhere under sessions/ must agree with the story ID, even when a name or version differs. A story reader may leave sessions unread. A document of another version makes the package UNSUPPORTED_VERSION. Invalid ZIP entries make it UNREADABLE. They aren't documents, so only the other documents' versions are checked.",
+  "description": "Package forms, ZIP entries, story identity and independent checks of each document (Format 11.6, 12.1, 12.3, 15.2, 15.3).",
   "tests": [
     {
       "type": "parse",
-      "name": "a package",
+      "name": "both root documents make a session package, even with story.json first",
+      "note": "The IDs agree. The story's name and version have changed.",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAABLXfJNV2ogAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAASAAAAAAA",
+      "base64": "UEsDBBQAAAAIAAAAIQDUWLbkTwAAAF0AAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdxMECcRyMhLzAWp8kstB3LKUouKM/PzgHwjIK84OTUvsSgzv1jJKroaoqNYqTa2FgBQSwMEFAAAAAgAAAAhAOS13JVXAAAAawAAAA0AAABzZXNzaW9uLmpzb25sq1YqKcovLUhVslIy0DM0U9JRys7MSwHyilOLizPz84ACmSBuckZiCZBdnJyal1iUmQ9SAOKW5BdVKllVQ9QkAkXyEnNBZvnnpAA5ZalFYDOslAyVamsBUEsBAhQDFAAAAAgAAAAhANRYtuRPAAAAXQAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAACEA5LXclVcAAABrAAAADQAAAAAAAAAAAAAAgIF3AAAAc2Vzc2lvbi5qc29ubFBLBQYAAAAAAgACAHMAAAD5AAAAAAA=",
       "expect": {
-        "codes": []
-      }
-    },
-    {
-      "type": "parse",
-      "name": "matching IDs pair a session with a revised story",
-      "note": "A story reader accepts it too, and may leave the session unread (Format 15.2).",
-      "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS10H2lbtUgAAAGAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtrA6EmQhUkZeYC9LulllUXALklqUWFWfm5wFFjJRquQBQSwMEFAAAAAgAAABLXVmNgR+XAAAA6QAAACMAAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubD2NMQ7CMAxF9x7DcxXRhaEnYOMAqENUDLJo7coJiCrK3bHbis3/+fu5QFZ5Lwg9nEJ3hhZexHdLCVMiYQPkcZnianMakaOSeMFjFl2hL3snGuE4u+uq9CSOk5EP6ibqoYNam6Pb2eahMh9qVLdhdpf/wDDJGPN+d/zFsCgmZCvdhj/ajpOj2sIonPdCgYxfG+BCAepQmx9QSwECFAMUAAAACAAAAEtdB9pW7VIAAABgAAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS11ZjYEflwAAAOkAAAAjAAAAAAAAAAAAAACAgXoAAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubFBLBQYAAAAAAgACAIkAAABSAQAAAAA=",
-      "expect": {
-        "codes": []
+        "codes": [],
+        "package": "session"
       }
     },
     {
@@ -25,7 +17,7 @@
       "name": "a session names a different story ID",
       "level": "session",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS10H2lbtUgAAAGAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtrA6EmQhUkZeYC9LulllUXALklqUWFWfm5wFFjJRquQBQSwMEFAAAAAgAAABLXZDldI2XAAAA6QAAACMAAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubD2NQQ6CQAxF9xyjazKRjQtO4M4DGBYjVtMILemMBkLm7rZA3PW//r6ukFU+E0ILp9CcoYY38cNSwpRI2AB5nIa42Jx65KgkXvCYRRdo171zN8JxdNdV6UUcByNf1E3UQgOlVEe3sc1TZTzUqG7D7C7/gWGQPub97viLYVJMyFa6dX+0HSdHpYZeOO+FFTLONsCFApSuVD9QSwECFAMUAAAACAAAAEtdB9pW7VIAAABgAAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS12Q5XSNlwAAAOkAAAAjAAAAAAAAAAAAAACAgXoAAABzZXNzaW9ucy9maXJzdC50cm91cGUtc2Vzc2lvbi5qc29ubFBLBQYAAAAAAgACAIkAAABSAQAAAAA=",
+      "base64": "UEsDBBQAAAAIAAAAIQCXjPSGVwAAAGsAAAANAAAAc2Vzc2lvbi5qc29ubKtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opTi4sz8/OAApkgbnJGYgmQXZycmpdYlJkPUgDiluQXVSpZVUPUJAFF8hJzQWb556QAOWWpRWAzrJQMlWprAVBLAwQUAAAACAAAACEA1Fi25E8AAABdAAAACgAAAHN0b3J5Lmpzb26rViopyi8tSFWyUjLQMzRT0lHKzsxLAfKKS/KLKoHcTBAnEcjIS8wFqfJLLQdyylKLijPz84B8IyCvODk1L7EoM79YySq6GqKjWKk2thYAUEsBAhQDFAAAAAgAAAAhAJeM9IZXAAAAawAAAA0AAAAAAAAAAAAAAICBAAAAAHNlc3Npb24uanNvbmxQSwECFAMUAAAACAAAACEA1Fi25E8AAABdAAAACgAAAAAAAAAAAAAAgIGCAAAAc3RvcnkuanNvblBLBQYAAAAAAgACAHMAAAD5AAAAAAA=",
       "expect": {
         "codes": [
           "UNREADABLE"
@@ -34,15 +26,69 @@
     },
     {
       "type": "parse",
-      "name": "a session in a subfolder of sessions/",
-      "note": "The session has an unreadable line, so it is UNREADABLE only because it is a session of the package.",
+      "name": "only one story ID is present",
       "level": "session",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS112GDmcNQAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtbC0AUEsDBBQAAAAIAAAAS10gaCwigAAAAL0AAAAhAAAAc2Vzc2lvbnMvYS9iLnRyb3VwZS1zZXNzaW9uLmpzb25sPY2xDsIwDET3fsbNVUQXhnxB/wF1iIKRIkocxUECRfl3nLZ0uzu/O1eUzO9EsLiY6YoRzxDv6oREAkcNQrdpdV/V4im6HLgDaEPdj5NeHplfB0e5k1Rg61Ygs7J3pa9ZHCNkUiahqNBtOaOtLD1qIzzHsgMVhT4qMAeDtvz/Dj9QSwECFAMUAAAACAAAAEtddhg5nDUAAAA5AAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAS10gaCwigAAAAL0AAAAhAAAAAAAAAAAAAACAgV0AAABzZXNzaW9ucy9hL2IudHJvdXBlLXNlc3Npb24uanNvbmxQSwUGAAAAAAIAAgCHAAAAHAEAAAAA",
+      "base64": "UEsDBBQAAAAIAAAAIQCXjPSGVwAAAGsAAAANAAAAc2Vzc2lvbi5qc29ubKtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opTi4sz8/OAApkgbnJGYgmQXZycmpdYlJkPUgDiluQXVSpZVUPUJAFF8hJzQWb556QAOWWpRWAzrJQMlWprAVBLAwQUAAAACAAAACEA8k1XaiAAAAAgAAAACgAAAHN0b3J5Lmpzb26rViopyi8tSFWyUjLQMzRT0lHKzsxLAfKKS/KLKpVqAVBLAQIUAxQAAAAIAAAAIQCXjPSGVwAAAGsAAAANAAAAAAAAAAAAAACAgQAAAABzZXNzaW9uLmpzb25sUEsBAhQDFAAAAAgAAAAhAPJNV2ogAAAAIAAAAAoAAAAAAAAAAAAAAICBggAAAHN0b3J5Lmpzb25QSwUGAAAAAAIAAgBzAAAAygAAAAAA",
+      "expect": {
+        "codes": [],
+        "package": "session",
+        "rewrite": true
+      }
+    },
+    {
+      "type": "parse",
+      "name": "neither root document",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAARAAAAbmVzdGVkL3N0b3J5Lmpzb26rViopyi8tSFWyUjLQMzRT0lHKzsxLAfKKS/KLKpVqAVBLAQIUAxQAAAAIAAAAIQDyTVdqIAAAACAAAAARAAAAAAAAAAAAAACAgQAAAABuZXN0ZWQvc3RvcnkuanNvblBLBQYAAAAAAQABAD8AAABPAAAAAAA=",
       "expect": {
         "codes": [
           "UNREADABLE"
         ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "an unsupported story and an unreadable session",
+      "level": "session",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQBOVtokOQAAAD8AAAANAAAAc2Vzc2lvbi5qc29ubKtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opTi4sz8/OAApkgbnJGYgmQXZycmpdYlJkPUqBUy1UNAFBLAQIUAxQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAAAAhAE5W2iQ5AAAAPwAAAA0AAAAAAAAAAAAAAICBSAAAAHNlc3Npb24uanNvbmxQSwUGAAAAAAIAAgBzAAAArAAAAAAA",
+      "expect": {
+        "codes": [
+          "UNREADABLE",
+          "UNSUPPORTED_VERSION"
+        ],
+        "package": "session",
+        "documents": {
+          "story.json": [
+            "UNSUPPORTED_VERSION"
+          ],
+          "session.jsonl": [
+            "UNREADABLE"
+          ]
+        }
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a missing world and an unsupported session",
+      "level": "session",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQCXBnSSNwAAAD0AAAANAAAAc2Vzc2lvbi5qc29ubKtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opTi4sz8/OAApkgbnJGYgmQXZycmpdYlJkPUqBUCwBQSwMEFAAAAAgAAAAhAG0Y84FEAAAASwAAAAoAAABzdG9yeS5qc29uq1YqKcovLUhVslIy0DM0U9JRys7MSwHyikvyiyqB3OLk1LzEosz8YiWr6GqlTLAUULg8vygnBSSmlJNfXKIUWxtbCwBQSwECFAMUAAAACAAAACEAlwZ0kjcAAAA9AAAADQAAAAAAAAAAAAAAgIEAAAAAc2Vzc2lvbi5qc29ubFBLAQIUAxQAAAAIAAAAIQBtGPOBRAAAAEsAAAAKAAAAAAAAAAAAAACAgWIAAABzdG9yeS5qc29uUEsFBgAAAAACAAIAcwAAAM4AAAAAAA==",
+      "expect": {
+        "codes": [
+          "UNKNOWN_REFERENCE",
+          "UNSUPPORTED_VERSION"
+        ],
+        "package": "session",
+        "documents": {
+          "story.json": [
+            "UNKNOWN_REFERENCE"
+          ],
+          "session.jsonl": [
+            "UNSUPPORTED_VERSION"
+          ]
+        }
       }
     },
     {
@@ -59,14 +105,45 @@
     },
     {
       "type": "parse",
-      "name": "a session of another version",
-      "note": "The package is UNSUPPORTED_VERSION as a whole (Format 15.3).",
-      "level": "session",
+      "name": "only the last central directory lists package files",
+      "note": "The first directory lists a 0.17 story. The last lists a 0.16 story.",
       "kind": "package",
-      "base64": "UEsDBBQAAAAIAHUHYl12GDmcNQAAADkAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqgdzi5NS8xKLM/GIlq+hqpUywlFJtbC0AUEsDBBQAAAAIAHUHYl0EWn/EfQAAALYAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmw9jE0KwyAQhfc5xlsHaVYFT5A7lCzETkGaOuJYaBHvnjEJ2b2f772KkvmbCBY3M90x4h3iU52QSOCoQeg2re6vWjxFlwN3AG2oRzlp88r8OTnKnaQCW/cBmZW9K/3N4jwhkzIJRYUeyxXtY+lRG+E5lgOoKPRTgTkYtKUNG1BLAQIUAxQAAAAIAHUHYl12GDmcNQAAADkAAAAKAAAAAAAAAAAAAACAAQAAAABzdG9yeS5qc29uUEsBAhQDFAAAAAgAdQdiXQRaf8R9AAAAtgAAACMAAAAAAAAAAAAAAIABXQAAAHNlc3Npb25zL2ZpcnN0LnRyb3VwZS1zZXNzaW9uLmpzb25sUEsFBgAAAAACAAIAiQAAABsBAAAAAA==",
+      "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhABP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAASAAAAAAAUEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhAPJNV2ogAAAAIAAAAAoAAAAAAAAAAAAAAICBlgAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAA3gAAAAAA",
+      "expect": {
+        "codes": [],
+        "package": "story"
+      }
+    },
+    {
+      "type": "parse",
+      "name": "the local name differs from the central name",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKAAAAU3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhAPJNV2ogAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAASAAAAAAA",
       "expect": {
         "codes": [
-          "UNSUPPORTED_VERSION"
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a Unicode Path extra field in the local header alone",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKABYAc3RvcnkuanNvbnVwEgABFIAYOXNlc3Npb24uanNvbmyrViopyi8tSFWyUjLQMzRT0lHKzsxLAfKKS/KLKpVqAVBLAQIUAxQAAAAIAAAAIQDyTVdqIAAAACAAAAAKABYAAAAAAAAAAACAgQAAAABzdG9yeS5qc29ud3cSAAEUgBg5c2Vzc2lvbi5qc29ubFBLBQYAAAAAAQABAE4AAABeAAAAAAA=",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a Unicode Path extra field in the central header alone",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKABYAc3RvcnkuanNvbnd3EgABFIAYOXNlc3Npb24uanNvbmyrViopyi8tSFWyUjLQMzRT0lHKzsxLAfKKS/KLKpVqAVBLAQIUAxQAAAAIAAAAIQDyTVdqIAAAACAAAAAKABYAAAAAAAAAAACAgQAAAABzdG9yeS5qc29udXASAAEUgBg5c2Vzc2lvbi5qc29ubFBLBQYAAAAAAQABAE4AAABeAAAAAAA=",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
         ]
       }
     },
@@ -77,18 +154,6 @@
       "base64": "UEsDBBQAAAAAAAAAS10AAAAAAAAAAAAAAAAGAAAAbWVkaWEvUEsDBBQAAAAIAAAAS12DFtyMAwAAAAEAAAALAAAAbWVkaWEvYS5wbmerAABQSwMEFAAAAAgAAABLXfJNV2ogAAAAIAAAAAoAAABzdG9yeS5qc29uq1YqKcovLUhVslIy0DM0U9JRys7MSwHyikvyiyqVagFQSwECFAMUAAAAAAAAAEtdAAAAAAAAAAAAAAAABgAAAAAAAAAAABAA7UEAAAAAbWVkaWEvUEsBAhQDFAAAAAgAAABLXYMW3IwDAAAAAQAAAAsAAAAAAAAAAAAAAKSBJAAAAG1lZGlhL2EucG5nUEsBAhQDFAAAAAgAAABLXfJNV2ogAAAAIAAAAAoAAAAAAAAAAAAAAKSBUAAAAHN0b3J5Lmpzb25QSwUGAAAAAAMAAwClAAAAmAAAAAAA",
       "expect": {
         "codes": []
-      },
-      "note": "media/ followed by / is media//, which starts no other name, so media/ can be beside media/a.png (Format 12.3)."
-    },
-    {
-      "type": "parse",
-      "name": "no story.json",
-      "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAS10jeaAVfgAAALYAAAAjAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmw9jDsKwzAQRHsfY2oj4iaFTuA7BBdC2YCIoxVaBRKE7u6VbdzN581UlMzfRLC4memOEe8Qn+qERAJHDUK3aXV/1eIpuhy4A2hDPcpJm1fmz8lR7iQV2LoPyKzsXelvFucJmZRJKCr0WK5oH0uP2gjPsRxARaGfCszBoC1t2ABQSwECFAMUAAAACAAAAEtdI3mgFX4AAAC2AAAAIwAAAAAAAAAAAAAAgIEAAAAAc2Vzc2lvbnMvZmlyc3QudHJvdXBlLXNlc3Npb24uanNvbmxQSwUGAAAAAAEAAQBRAAAAvwAAAAAA",
-      "expect": {
-        "codes": [
-          "UNREADABLE"
-        ]
       }
     },
     {
@@ -135,6 +200,17 @@
     },
     {
       "type": "parse",
+      "name": "two entries with the same name",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhABP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAACEAE/sFhSAAAAAgAAAACgAAAAAAAAAAAAAAgIFIAAAAc3RvcnkuanNvblBLBQYAAAAAAgACAHAAAACQAAAAAAA=",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
       "name": "names that differ only in case",
       "kind": "package",
       "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAU3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhABP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwECFAMUAAAACAAAACEAE/sFhSAAAAAgAAAACgAAAAAAAAAAAAAAgIFIAAAAU3RvcnkuanNvblBLBQYAAAAAAgACAHAAAACQAAAAAAA=",
@@ -142,8 +218,7 @@
         "codes": [
           "UNREADABLE"
         ]
-      },
-      "note": "Both are 0.17 stories, but neither entry is a document, so the package is UNREADABLE only."
+      }
     },
     {
       "type": "parse",
@@ -154,8 +229,29 @@
         "codes": [
           "UNREADABLE"
         ]
-      },
-      "note": "story.json followed by / starts STORY.JSON/a.png, compared case-insensitively, so neither is a document: the 0.17 story.json isn't judged, and the package is UNREADABLE only."
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a file and an explicit directory of the same name",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQAAAAAAAgAAAAAAAAACAAAAYS8DAFBLAwQUAAAACAAAACEAgxbcjAMAAAABAAAAAQAAAGGrAABQSwECFAMUAAAACAAAACEA8k1XaiAAAAAgAAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAIQAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAADtQUgAAABhL1BLAQIUAxQAAAAIAAAAIQCDFtyMAwAAAAEAAAABAAAAAAAAAAAAAACAgWoAAABhUEsFBgAAAAADAAMAlwAAAIwAAAAAAA==",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "a compression method other than store or deflate",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsDBC4AAAAMAAAAS12DFtyMJQAAAAEAAAAJAAAAbm90ZXMudHh0QlpoOTFBWSZTWXdLsBQAAAAAgABAIAAhGEaC7kinChIO6XYCgFBLAQIUAxQAAAAIAAAAS13yTVdqIAAAACAAAAAKAAAAAAAAAAAAAACAgQAAAABzdG9yeS5qc29uUEsBAi4DLgAAAAwAAABLXYMW3IwlAAAAAQAAAAkAAAAAAAAAAAAAAICBSAAAAG5vdGVzLnR4dFBLBQYAAAAAAgACAG8AAACUAAAAAAA=",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
+        ]
+      }
     },
     {
       "type": "parse",
@@ -166,19 +262,27 @@
         "codes": [
           "UNREADABLE"
         ]
-      },
-      "note": "The entry's data is a plain 0.17 story, but an encrypted entry is no document, so the package is UNREADABLE only."
+      }
     },
     {
       "type": "parse",
-      "name": "an entry whose data fails its CRC-32, before a story.json of another version",
-      "note": "notes.txt is stored, and its data no longer matches its recorded CRC-32, though nothing references it. The package is UNREADABLE for it, and still UNSUPPORTED_VERSION for story.json, a document stored after it.",
+      "name": "an unreferenced file fails its CRC-32",
       "kind": "package",
-      "base64": "UEsDBBQAAAAAAAAAYl2GphA2BQAAAAUAAAAJAAAAbm90ZXMudHh0amVsbG9QSwMEFAAAAAgAAABiXRP7BYUgAAAAIAAAAAoAAABzdG9yeS5qc29uq1YqKcovLUhVslIy0DM0V9JRys7MSwHyikvyiyqVagFQSwECFAMUAAAAAAAAAGJdhqYQNgUAAAAFAAAACQAAAAAAAAAAAAAAgIEAAAAAbm90ZXMudHh0UEsBAhQDFAAAAAgAAABiXRP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAICBLAAAAHN0b3J5Lmpzb25QSwUGAAAAAAIAAgBvAAAAdAAAAAAA",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsDBBQAAAAIAAAAIQDCQSQ0BQAAAAMAAAAJAAAAbm90ZXMudHh0S0xKBgBQSwECFAMUAAAACAAAACEA8k1XaiAAAAAgAAAACgAAAAAAAAAAAAAAgIEAAAAAc3RvcnkuanNvblBLAQIUAxQAAAAIAAAAIQDCQSQ0BQAAAAMAAAAJAAAAAAAAAAAAAACAgUgAAABub3Rlcy50eHRQSwUGAAAAAAIAAgBvAAAAdAAAAAAA",
       "expect": {
         "codes": [
-          "UNREADABLE",
-          "UNSUPPORTED_VERSION"
+          "UNREADABLE"
+        ]
+      }
+    },
+    {
+      "type": "parse",
+      "name": "an entry decompresses to fewer bytes than declared",
+      "kind": "package",
+      "base64": "UEsDBBQAAAAIAAAAIQDyTVdqIAAAACEAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFPSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhAPJNV2ogAAAAIQAAAAoAAAAAAAAAAAAAAICBAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAASAAAAAAA",
+      "expect": {
+        "codes": [
+          "UNREADABLE"
         ]
       }
     },
@@ -192,18 +296,6 @@
           "UNREADABLE"
         ]
       }
-    },
-    {
-      "type": "parse",
-      "name": "a symbolic link named story.json",
-      "kind": "package",
-      "base64": "UEsDBBQAAAAIAAAAIQAT+wWFIAAAACAAAAAKAAAAc3RvcnkuanNvbqtWKinKLy1IVbJSMtAzNFfSUcrOzEsB8opL8osqlWoBUEsBAhQDFAAAAAgAAAAhABP7BYUgAAAAIAAAAAoAAAAAAAAAAAAAAP+hAAAAAHN0b3J5Lmpzb25QSwUGAAAAAAEAAQA4AAAASAAAAAAA",
-      "expect": {
-        "codes": [
-          "UNREADABLE"
-        ]
-      },
-      "note": "story.json is a symbolic link whose target reads as a 0.17 story; an entry that breaks Format 12.3 is no document, so the package is UNREADABLE only."
     },
     {
       "type": "parse",

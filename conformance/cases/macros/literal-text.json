@@ -2,7 +2,7 @@
   "description": "Message parts and added memories stay literal. A session entry still evaluates its condition. A session note, title, tagline or about text may contain arbitrary braces (Format 3, 9, 11, 11.3).",
   "story": {
     "kind": "story",
-    "tagline": "Into the {{dark}}.",
+    "tagline": "Into the {{state.unknown}}.",
     "characters": [
       {
         "id": "ann",
@@ -26,7 +26,7 @@
             "id": "o",
             "content": [
               {
-                "text": "\\{{unknown}}"
+                "text": "\\{{state.unknown}}"
               }
             ]
           }
@@ -47,7 +47,7 @@
           "description": "Pat."
         }
       ],
-      "note": "No {{dragons}}."
+      "note": "No {{random::dragons}}."
     },
     "messages": [
       {
@@ -93,7 +93,7 @@
         "entries": [
           {
             "id": "memory",
-            "text": "{{char}} met {{unknown}}.",
+            "text": "{{char}} met {{random::A::B}}.",
             "knownBy": "everyone",
             "when": "round == 1"
           }
@@ -136,9 +136,9 @@
       "type": "macro",
       "at": "3",
       "for": "ann",
-      "text": "{{char}} met {{unknown}}.",
+      "text": "{{char}} met {{random::A::B}}.",
       "owner": "session",
-      "expect": "{{char}} met {{unknown}}."
+      "expect": "{{char}} met {{random::A::B}}."
     },
     {
       "type": "active",

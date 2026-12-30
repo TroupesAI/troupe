@@ -190,82 +190,82 @@
   },
   "tests": [
     {
-      "type": "cel",
+      "type": "condition",
       "name": "local time at the root",
       "at": "1",
       "expr": "hour == 23 && weekday == 6",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "no message came before",
       "at": "1",
       "expr": "elapsed == elapsed",
       "expect": false
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the reply's timestamp does not change the local time",
       "at": "2",
       "expr": "hour == 23 && weekday == 6",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "still Saturday at −05:00, ignoring the edit at 3",
       "at": "4",
       "expr": "hour == 23 && weekday == 6 && elapsed == 2",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "hidden player content changes the local time within the turn",
       "at": "5",
       "expr": "hour == 6 && weekday == 7 && elapsed == 2",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "an undated player edit leaves the clock and addressee alone",
       "at": "edit",
       "expr": "player == 'quin' && hour == 6 && weekday == 7 && elapsed == 2",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "7",
       "expr": "hour == 8 && weekday == 7",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the preceding reply has no timestamp",
       "at": "7",
       "expr": "elapsed == elapsed",
       "expect": false
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the latest player message has no timestamp",
       "at": "8",
       "expr": "hour == hour || weekday == weekday",
       "expect": false
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "4b",
       "expr": "hour == 4 && weekday == 7",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "the clock went back 30.9 seconds",
       "at": "4b",
       "expr": "elapsed == elapsed",
       "expect": false
     },
     {
-      "type": "cel",
+      "type": "condition",
       "name": "midnight across a subsecond gap",
       "at": "10",
       "expr": "hour == 0 && weekday == 7 && elapsed == 0",

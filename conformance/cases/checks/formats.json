@@ -1,5 +1,5 @@
 {
-  "description": "With format asserted, a timestamp at hour 25 is SCHEMA (Format 2.5, 15.3). Unknown message fields are UNKNOWN_FIELD.",
+  "description": "With format asserted, an hour of 25 fails even alongside an unknown field (Format 2.5, 15.3).",
   "session": {
     "header": {
       "kind": "session",
@@ -25,8 +25,7 @@
       "type": "check",
       "expect": {
         "codes": [
-          "SCHEMA",
-          "UNKNOWN_FIELD"
+          "SCHEMA"
         ],
         "includes": [
           {
@@ -34,7 +33,7 @@
             "at": "message:1/at"
           },
           {
-            "code": "UNKNOWN_FIELD",
+            "code": "SCHEMA",
             "at": "message:1/mood"
           }
         ]

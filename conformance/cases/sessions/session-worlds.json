@@ -64,7 +64,7 @@
           {
             "id": "no_bell",
             "text": "no_bell",
-            "when": "!has(worlds.w.bell)"
+            "when": "worlds.w.bell == 1 || true"
           }
         ]
       }
@@ -197,9 +197,9 @@
       "expect": "hall []"
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
-      "expr": "scene.within == ['loft', 'mill']",
+      "expr": "size(scene.within) == 2 && 'loft' in scene.within && 'mill' in scene.within",
       "expect": true
     }
   ]

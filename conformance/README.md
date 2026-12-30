@@ -12,7 +12,7 @@ Cases live in `cases/<area>/<topic>.json`, one folder per area of the spec:
 | --- | --- |
 | `state` | Recorded state and keyed variables (Format 8) |
 | `macros` | Macro parsing and rendering (Format 9) |
-| `cel` | Conditions (Format 10) |
+| `conditions` | Conditions (Format 10) |
 | `activation` | Entry activation and order (Format 7, 11.3) |
 | `knowledge` | Who knows a part or a character (Format 7.4, 11.5) |
 | `roots` | Roots made from openings (Format 6.3, 11.1) |
@@ -28,7 +28,7 @@ The order of cases doesn't matter. A case file is one JSON object, described by 
 | `description` | string | What the case covers, with spec sections. Informative. |
 | `note` | string | Optional. How an expected value was derived, such as a time interval. Informative. |
 | `story` | object | The story, as a JSON document. |
-| `storyFile` | string | Instead of `story`: a path to a story JSON file, relative to the case file. A `story.json` is a package's (Format 12.3), and a `sessionFile` beside it in `sessions/` is one of that package's sessions. |
+| `storyFile` | string | Instead of `story`, a path to a story JSON file, relative to the case file. Treat `story.json` and a `session.jsonl` beside it as package documents (Format 12.3). |
 | `session` | object | Optional. `{"header": SessionHeader, "messages": [Message, …]}`. `messages` lists the session's lines after the header, in file order (Format 11). |
 | `sessionFile` | string | Instead of `session`: a path to a `.jsonl` session file, relative to the case file. |
 | `tests` | array | The tests (section 3). |
@@ -39,7 +39,7 @@ Stories and session headers given as objects leave out `troupe`: before anything
 
 ## 2. Setup for each test
 
-Every test starts from a fresh copy of the case's inputs. Tests don't affect each other.
+Every test starts from a fresh copy of the case's inputs. Tests with `draws` in one case simulate a single play in order, sharing only the results of draws (Format 7.2). Supply exactly the new draws listed. An empty list or object means no fresh draw.
 
 - **Levels.** A story reader (Format 15.2) skips cases with a session, `root` tests and `parse` tests of `kind: "session"` or marked `"level": "session"`.
 - **Conforming inputs.** Every case with tests other than `check` and `parse` has a `check` test expecting no codes. It confirms that the inputs conform (Format 15.1).
@@ -71,13 +71,14 @@ Compare `expect` as a subset of the state flattened by state key (Format 8.5). I
 | `text` | Entry text. |
 | `owner` | A character, world or scenario ID, or `session` for literal text. Defaults to the scenario. |
 | `notes` | Instead of `owner`, a character or seat ID whose cast notes contain `text`. |
+| `draws` | Zero-based option indices for `random`, left to right. Repeated `text` with the same owner tests the same entry. |
 | `at` | Evaluation point (section 2). |
 | `for` | Recipient (section 2). Omit when no message is being written. |
 | `part` | Instead of the fields above, `{message, index}` selects the text of a saved part. |
 
 `expect` is the resulting string.
 
-### 3.3 `cel` (Format 10)
+### 3.3 `condition` (Format 10)
 
 | Input | Meaning |
 | --- | --- |
@@ -86,34 +87,22 @@ Compare `expect` as a subset of the state flattened by state key (Format 8.5). I
 | `char` | The recipient's ID, default `""` for the narrator. A character's own condition reads its owner as `char`. |
 | `self` | The owner's ID, or `session`. Defaults to the scenario. |
 
-`hit()` scans for the recipient (Format 7.2). If `expect` is a boolean, the expression must type-check and evaluate to it. A runtime error counts as `false`. If `expect` is `{"checkError": true}`, the expression is a `CEL_ERROR` (Format 10.2).
+`hit()` scans for the recipient (Format 7.2). If `expect` is a boolean, the expression must type-check and evaluate to it. A runtime error counts as `false`. If `expect` is `{"checkError": true}`, the expression is a `CONDITION_ERROR` (Format 10.2).
 
 ### 3.4 `check`: checks (Format 15.3)
 
-Check the story and each session independently (Format 15.3).
+Check the story and session independently. Assert schema `format`, including timestamps. Compare the union of the codes.
 
-- `expect.codes` is the sorted list of distinct diagnostic codes reported. It is compared exactly.
-- Each session line after the header is validated against `message.schema.json`. Validators assert `format`, so a malformed timestamp is `SCHEMA`.
-- `SCHEMA` covers schema failures, such as `null`, `""` or `[]` in most optional fields (Format 2.2).
-- `check` tests don't use `UNREADABLE` or `UNSUPPORTED_VERSION`; `parse` tests (section 3.6) cover them.
-- `expect.includes` lists `{code, at}` pairs that must each appear, compared on both fields.
-
-Locations:
+- An empty `expect.codes` requires valid input. Otherwise the sorted, distinct codes listed must be reported. Extra diagnostics are allowed except where Format 15.3 requires a single code.
+- `expect.includes` lists the primary failures under test as `{code, at}` pairs. Cases can group independent mistakes. Check each listed location without requiring secondary errors from the same mistake.
 
 | Location | Form | Example |
 | --- | --- | --- |
-| In the story | A JSON Pointer, with array indices | `/scenarios/0/entries/1/when` |
-| In a session header | `header/<pointer>` | `header/characters/0/id` |
-| In a message (its schema failures included) | `message:<id>/<pointer within the message>` | `message:3/set/state.hp` |
+| In the story | JSON Pointer | `/scenarios/0/entries/1/when` |
+| In a session header | `header` followed by a pointer | `header/characters/0/id` |
+| In a message | `message:<id>` followed by a pointer | `message:3/set/state.hp` |
 
-The header itself is at `header`, and a message itself at `message:<id>`.
-
-A diagnostic points to the value at issue. In particular,
-
-- A reference points to the string making it, a location cycle to each `parent` in it and a contradictory bound to `min`.
-- A state key is one pointer segment as written (`/set/scene.present`). An invalid map value points to its key, an invalid set member to its index.
-- A schema failure points to the instance location of the failing keyword. A missing property or forbidden combination points to the object, a forbidden property to itself and a duplicate list item to the list. For an `anyOf` with no matching branch use the deepest failure.
-- A duplicate ID points to each later `id`. Check characters, worlds, scenarios and then seats in scenario order, with seats pointing to `seat`. Check the header separately. Locations follow world order. Within a scenario a repeated character, seat or world points to its later `character`, `seat` or list item.
+Point to the offending value, including a forbidden property, reference or repeated ID. A state key is one pointer segment. Use the containing object for a missing property or forbidden combination, the list for duplicate list items and `min` for contradictory bounds.
 
 ### 3.5 `knows` (Format 7.4, 11.5)
 
@@ -130,14 +119,17 @@ A diagnostic points to the value at issue. In particular,
 
 | Input | Meaning |
 | --- | --- |
-| `kind` | What the input is: `story` (a `.troupe.json` file), `session` (a `.troupe-session.jsonl` file) or `package` (a `.troupe` ZIP archive). |
+| `kind` | `story` or `session` for a standalone file, `package` for either ZIP form (Format 12.1). |
 | `text` | The input as a string, encoded as UTF-8 to get its bytes. |
 | `base64` | Instead of `text`: the input's bytes, in base64. Used for bytes that aren't valid UTF-8 text and for binary formats. |
-| `level` | Optional. `"session"` when `expect` depends on a package's sessions, which a story reader may leave unread (Format 15.2). |
+| `level` | Optional. `"session"` when a test requires a session reader (Format 15.2). |
+| `reader` | For compatibility tests only, the version to read and write as, using this draft's fields and rules. Otherwise use the spec version. |
 
-The runner parses the bytes, a session only up to its header when that names another version, though its size counts all its bytes, checks the version and, unless the input is `UNREADABLE` or `UNSUPPORTED_VERSION` (Format 15.3), validates against the schema, with unknown properties as `UNKNOWN_FIELD` (Format 13). For a package it checks the archive and its `story.json` and, for a session reader, every session in it including agreement of explicit story IDs (Format 12.3, 15.2). It runs no other checks; `check` tests cover them.
+Read and check the input as in Format 15.3. Compare codes as in section 3.4. The `reader` fixtures exercise the rules from 1.0 without changing which files a draft reader accepts.
 
-`expect.codes` is the sorted list of distinct codes reported, compared exactly. A conforming input has none.
+For a package, classify it by its root documents and compare the result with `expect.package` when given. A story reader stops there for a session package. Otherwise check the archive, each document separately, the media paths and any explicit story IDs (Format 12.3, 15.3). Compare `expect.codes` with the union of codes. Where given, `expect.documents` also checks the codes for each named document.
+
+With `expect.rewrite`, a writer also changes the `name` of each root document to `Edited` and saves. Reopen at the saved version. When a file came from a newer minor, the reader reopening it recognizes the fixture's `annotation` fields. Compare the complete JSON, including line order, unknown fields and `ext`, with the input apart from the edit and the higher of the input and writer versions. Compare every other package file by name and uncompressed bytes.
 
 ### 3.7 `active` (Format 7, 11.3)
 
@@ -146,8 +138,9 @@ The runner parses the bytes, a session only up to its header when that names ano
 | `at` | Evaluation point (section 2). |
 | `for` | Recipient (section 2), default `narrator`. |
 | `retrieved` | References of entries the app finds relevant, none by default. |
+| `draws` | For each entry with `chance` strictly between 0 and 100 that needs a new draw, its reference mapped to a number in [0, 100). The entry passes if the supplied number is less than `chance`. |
 
-`expect` lists active entry references (Format 2.4). List character, world and scenario entries together in code point order, then session entries in order of last addition. This comparison tests replacement order without prescribing placement across owners. These tests use only deterministic probabilities.
+`expect` lists active entry references (Format 2.4). List character, world and scenario entries together in code point order, then session entries in order of last addition. This comparison tests replacement order without prescribing placement across owners.
 
 ### 3.8 `root` (Format 6.3, 8.6, 11.1)
 
@@ -156,15 +149,24 @@ The runner parses the bytes, a session only up to its header when that names ano
 | `opening` | ID of the opening to play. Omit for a start without an opening. |
 | `players` | IDs of the characters people play, in order. |
 | `set` | Optional starting values chosen by the players. |
+| `draws` | Zero-based option indices for `random` in the retained parts, in part order and left to right. |
 
-Use the case's scenario and any header definitions to start a new path. Compare `expect` with the root's complete `set` and any opening `content`, before adding any other text or changes. A pick in these tests has identical options.
+Use the case's scenario and any header definitions to start a new path. Compare `expect` with the root's complete `set` and any opening `content`, before adding any other text or changes.
+
+With `expect.writeError`, the write must fail without saving any part of the message or drawing again.
 
 ## 4. Numbers and text
 
 - Compare numbers as doubles after parsing, so `8` and `8.0` are equal (Format 2.2).
 - Compare strings code point by code point after JSON unescaping, without normalization.
 
-## 5. Adding cases
+## 5. Interchange before 1.0
+
+Run the suite with an independent implementation. Exercise the compatibility cases with 1.0, a later 1.x and 2.0 before release.
+
+Also export real chats, import them and export again. Include a retry, a late join, a secret and an edited story. Compare the branches and selected head, literal content, speakers, knowledge, scene, recorded values, timestamps, entries, media and opaque data. Verify that a failed write leaves the session intact.
+
+## 6. Adding cases
 
 - Put a case in the folder for its area, named after its topic: `state/open-maps.json`.
 - Prefer small inline stories.

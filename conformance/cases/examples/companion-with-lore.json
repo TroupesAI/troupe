@@ -104,13 +104,13 @@
       ]
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "1",
       "expr": "opening == 'shore_leave' && round == 0",
       "expect": true
     },
     {
-      "type": "cel",
+      "type": "condition",
       "at": "3",
       "expr": "opening == 'docked' && round == 1",
       "expect": true

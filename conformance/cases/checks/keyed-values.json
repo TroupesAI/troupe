@@ -67,27 +67,27 @@
       "expect": {
         "codes": [
           "INVALID_VALUE",
-          "UNKNOWN_CHARACTER"
+          "UNKNOWN_REFERENCE"
         ],
         "includes": [
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/variables/0/initial"
           },
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/variables/1/initialFor/you"
           },
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/variables/3/initial/watch"
           },
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.leader"
           },
           {
-            "code": "UNKNOWN_CHARACTER",
+            "code": "UNKNOWN_REFERENCE",
             "at": "/scenarios/0/openings/0/set/state.crew/watch"
           },
           {

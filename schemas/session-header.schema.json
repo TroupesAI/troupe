@@ -25,7 +25,7 @@
       "$ref": "story.schema.json#/$defs/opaqueId"
     },
     "name": {
-      "$ref": "story.schema.json#/$defs/nonEmpty"
+      "$ref": "story.schema.json#/$defs/oneLine"
     },
     "story": {
       "$ref": "#/$defs/storyRef"
@@ -34,21 +34,23 @@
       "$ref": "story.schema.json#/$defs/settingId"
     },
     "note": {
-      "$ref": "story.schema.json#/$defs/nonEmpty"
+      "$ref": "story.schema.json#/$defs/longText"
     },
     "characters": {
       "type": "array",
       "items": {
         "$ref": "story.schema.json#/$defs/character"
       },
-      "minItems": 1
+      "minItems": 1,
+      "maxItems": 256
     },
     "worlds": {
       "type": "array",
       "items": {
         "$ref": "story.schema.json#/$defs/world"
       },
-      "minItems": 1
+      "minItems": 1,
+      "maxItems": 256
     },
     "head": {
       "$ref": "story.schema.json#/$defs/opaqueId"
@@ -66,7 +68,7 @@
           "$ref": "story.schema.json#/$defs/opaqueId"
         },
         "name": {
-          "$ref": "story.schema.json#/$defs/nonEmpty"
+          "$ref": "story.schema.json#/$defs/oneLine"
         },
         "version": {
           "$ref": "story.schema.json#/$defs/nonEmpty"

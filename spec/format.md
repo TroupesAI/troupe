@@ -1,6 +1,6 @@
 # Troupe Format
 
-**Version 0.16 (draft)** · December 30, 2026
+**Version 0.16 (draft)** · December 31, 2026
 
 Troupe is an open file format for AI roleplay: characters, the worlds they live in, the scenarios that bring them together, and sessions: scenarios as people play them, with their state and every change recorded. A story can hold a single character or a full cast.
 
@@ -70,7 +70,7 @@ Four ideas carry the format:
 
 1. **Entries** are all conditional text for the model: lore, instructions, secrets, goals, notes and memories (section 7).
 2. **Variables** hold typed state. Players or a model change them (section 8).
-3. **Conditions** in CEL gate entries (section 10).
+3. **Conditions** gate entries (section 10).
 4. **Sessions** are forests of messages that record every change (section 11).
 
 ### 1.4 A first example
@@ -118,7 +118,7 @@ MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and
 | Author IDs: characters, seats, worlds, scenarios, locations, entries, openings, variables | `^[a-z][a-z0-9_]{0,63}$` |
 | Message, session and story IDs | `^[A-Za-z0-9_-]{1,64}$` |
 
-- Author IDs MUST NOT be a CEL reserved word: `as`, `break`, `const`, `continue`, `else`, `false`, `for`, `function`, `if`, `import`, `in`, `let`, `loop`, `namespace`, `null`, `package`, `return`, `true`, `var`, `void`, `while`.
+- Author IDs MUST NOT be reserved words: `as`, `break`, `const`, `continue`, `else`, `false`, `for`, `function`, `if`, `import`, `in`, `let`, `loop`, `namespace`, `null`, `package`, `return`, `true`, `var`, `void`, `while`.
 - Characters, seats, worlds and scenarios MUST NOT use the IDs `char`, `player`, `narrator`, `everyone` or `session`. The ID `you` is reserved among them for seats and session characters.
 
 | IDs | Unique among |
@@ -139,7 +139,9 @@ MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and
 
 ### 2.5 Text
 
-Model-facing text is Markdown (CommonMark 0.31.2). Timestamps are RFC 3339, with an uppercase `T`, an uppercase `Z` or a numeric offset such as `+02:00`, and no leap seconds. Language tags are BCP 47.
+Model-facing text is Markdown (CommonMark 0.31.2). Names, authors, aliases, taglines, entry titles, keywords and display labels are single lines. Line breaks are CR, LF, U+2028 and U+2029.
+
+Timestamps are RFC 3339, with an uppercase `T`, an uppercase `Z` or a numeric offset such as `+02:00`, and no leap seconds. Language tags are BCP 47.
 
 ---
 
@@ -173,7 +175,7 @@ interface Story {
 ```
 
 - **`id`** stays the same across revisions. A derivative such as a remix or translation takes a new ID.
-- **`rating`** covers the strongest material in the story, including its images and the scenes the author intends it to lead to. `general` has no material intended only for adults. `mature` covers adult themes such as drug use, sex or graphic violence, without explicit sexual detail. `explicit` includes explicit sexual content.
+- **`rating`** covers the strongest material in the story, including its media and the scenes the author intends it to lead to. `general` has no material intended only for adults. `mature` covers adult themes such as drug use, sex or graphic violence, without explicit sexual detail. `explicit` includes explicit sexual content.
 - An absent `rating` or `warnings` says nothing about the content.
 - **Previews.** Story and scenario names and taglines, `about`, briefings and character names and summaries are intended for players before play. A `spoiler` cast member's name and summary are exceptions until revealed (section 6.1). Previews include whatever their macros reveal (section 9). Other text may give away the plot. Warnings apply even when they reveal a spoiler.
 
@@ -193,7 +195,8 @@ interface Character {
   examples?: Line[][];             // sample exchanges
   entries?: Entry[];               // lore, direction, secrets, goals (section 7)
   variables?: Variable[];          // the character's own state, read as own.<id> (section 8)
-  avatar?: string;
+  avatar?: string;                 // main portrait
+  images?: { src: string; tags: string[] }[];
   ext?: Ext;
 }
 
@@ -206,6 +209,7 @@ interface Line {
 
 - **`description`** tells who the character is, as others may know them. A `summary` is a shorter account for the same audience. Secrets belong in entries (section 7.4).
 - **`examples`** show how the character talks. A `char` or `player` speaker means what `{{char}}` or `{{player}}` would in this character's text (section 9). Examples are never part of history.
+- **`images`** lists alternate portraits (section 12.2). Tags describe each one, as in `["angry", "guard uniform"]`. Portrait selection is up to the app.
 
 ---
 
@@ -312,7 +316,7 @@ interface Entry {
 
   keywords?: string[];             // words that activate it
   retrievable?: boolean;           // retrieved on demand
-  when?: string;                   // CEL condition that must hold
+  when?: string;                   // condition that must hold
   chance?: number;                 // percent from 0 to 100, fractions allowed; 100
   priority?: number;               // integer 0–100; 50
   position?: "system" | "context";   // "context"
@@ -335,11 +339,17 @@ interface Entry {
 ### 7.2 Activation
 
 - An entry with neither `keywords` nor `retrievable` needs no trigger. Otherwise it needs a keyword match or, for a `retrievable` entry, retrieval by the app.
-- **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text. In the scanned text every line break, `\r\n`, a lone `\r`, U+2028 and U+2029, is written as `\n`.
-- **Matching.** Keywords match whole words, ignoring case: no letter, mark or number (Unicode categories L, M and N) comes right before or after a match, and case is compared by Unicode simple case folding. A keyword containing Han, Hiragana, Katakana, Hangul, Thai, Lao, Khmer, Myanmar or Tibetan characters matches anywhere. A keyword that is `/`, at least one character of any kind, line breaks included, then `/` and only letters `a`–`z` is a **regex keyword** (section 14), written `/pattern/flags`: its pattern is the text between the first and the last `/`, and its flags the letters after. It matches anywhere, and ignores case only with the flag `i`: `/dragons?/i`, `/\bKai\b/`.
-- **`when`** narrows any kind. `hit("word")` checks the same scanned text as keywords, so `"when": "hit('glass') && !hit('guard')"` expresses AND and NOT. `hit('')` is false.
+- **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text.
+- **Matching.** A keyword matches a contiguous span of the scanned text after folding both. First strip one leading `*` and one trailing `*` if present. Each waives all boundary checks at its end. Thus `dragon*` matches "dragons" and `*wyrm*` matches "lindwyrms". Other stars and all slashes are literal. An empty result, including from `*` or `**`, never matches. Folding and word boundaries use the app's own Unicode version.
+- **Folding** applies only to keyword search, in this order:
+  1. Remove characters with the `Variation_Selector` property. Apply NFKC without inserting U+034F.
+  2. Remove U+0640 and marks in U+0591–U+05C7 or U+0610–U+06ED.
+  3. Replace `‘`, `’`, `ʼ` and `׳` with `'`, and `‐` (U+2010) with `-`. Apply simple case folding (mappings C and S).
+- **Word boundaries.** Check the two ends independently. A match cannot end before a mark. Otherwise either end may fall anywhere except between two letters, marks or numbers (Unicode categories L, M and N). Even there, allow a boundary if either character is `ー` (U+30FC) or has the `Script` property Han, Hiragana, Katakana, Bopomofo, Yi, Hangul, Thai, Lao, Khmer, Myanmar, Tibetan, Tai Le, New Tai Lue, Tai Tham, Tai Viet, Javanese, Balinese, Batak or Cham. A match still cannot start between two Hangul characters.
+- **`when`** narrows any kind. `hit()` uses the same scan and matching rules, so `"when": "hit('glass') && !hit('guard')"` requires "glass" without "guard".
 - An entry activates only when it applies (sections 7.1 and 11.3), the character or narrator being written for knows it (section 7.4), and its condition, if any, holds. A `disabled` entry never activates.
-- **`chance`** gives the percent probability of activation when the entry otherwise would activate.
+- **`chance`** is the probability in percent of activating an otherwise eligible entry. A value of 0 rules it out and 100 lets it through. Check all other requirements again for each reply.
+- **Draws.** During play each round (section 11.1) has one independent result for each entry's `chance` and each occurrence of `random` in entry text (section 9). Replies and retries in the same round share those results. A round belongs to its first player message with content, or to its root for round 0. Editing or replacing that message gives fresh draws from there on. Editing or replacing an entry gives that entry fresh draws, even under the same ID. Unrecorded draws need not repeat when a session is reopened.
 - **`priority`** gives the author's order of preference when only some active entries fit. Higher numbers take precedence.
 
 ### 7.3 Placement
@@ -412,7 +422,7 @@ Characters and worlds read only their own variables, as in `own.nerve`. This app
 ### 8.3 Keyed variables
 
 - **`per: "cast"`** gives every character in the cast its own value. `initialFor` overrides `initial` by character or seat ID. Write one value at a time, as in `"state.trust.kai": 45`.
-- **`per: "*"`** holds a map, empty by default. Keys are nonempty strings without CR, LF, U+2028 or U+2029. `initial` and each write give the whole map, as in `"state.bag": {"silver chalice": 1, "rope": 0}`. Omitting a key removes it. A missing key reads as the type's default (section 8.1). An explicit zero is still a member.
+- **`per: "*"`** holds a map, empty by default. Keys are nonempty single-line strings. `initial` and each write give the whole map, as in `"state.bag": {"silver chalice": 1, "rope": 0}`. Omitting a key removes it. A missing key reads as the type's default (section 8.1). An explicit zero is still a member.
 - Read a key by author ID after a dot, or in brackets with a quoted string, `char` or `player`, as in `state.trust.kai`, `state.trust[player]` and `state.bag['silver chalice']`. Use quoted keys for the literal names `char` and `player`. The dot forms `.char` and `.player` are invalid as keys.
 
 ### 8.4 The scene
@@ -449,7 +459,7 @@ Macros are the only substitution in text.
 | `{{char}}` | The name of the character the text belongs to (below) |
 | `{{player}}` | The name of the player's character being answered (below) |
 | `{{<name>}}` | A state value, as in `{{state.bell}}`, `{{own.nerve}}`, `{{characters.kai.nerve}}`, `{{state.trust[char]}}` or `{{scene.present}}` |
-| `{{pick::<a>::<b>…}}` | One of the options, chosen at random each time the text resolves, including when writing a root (section 11.1) |
+| `{{random::<a>::<b>…}}` | One option, each equally likely |
 | `{{// <comment>}}` | Nothing; a note for authors |
 
 - **`{{char}}`** is:
@@ -458,19 +468,22 @@ Macros are the only substitution in text.
   - in cast notes, the character or the seat's occupant,
   - elsewhere, the character being written for, or the scenario's `narratorName` when writing for the narrator.
 - **`{{player}}`** is the `char` of the latest player message with content on the path whose `char` is in the current `scene.players`, otherwise its first member. Part speakers have no bearing on it. When either macro names no one, leave it as written.
-- **State names** are scene names (section 8.4) and the variables available to the text's owner (section 8.2). A keyed variable may include a key (section 8.3). In brackets, `char` and `player` mean the corresponding character IDs. Without a character the lookup renders as nothing. A quoted key is in single or double quotes on one line. Escape the enclosing quote and backslash with a backslash. The other quote may also be escaped. Inside the quotes `}}` and `::` are ordinary text.
-- **Rendering.** A label takes precedence. Otherwise a `character` value, a cast key and the IDs in the scene render as names (section 11.2). Other strings and inventory keys render literally. Integers render in decimal and booleans as `true` or `false`. Join list items or map pairs with `, `, rendering a pair as `Key: value`. Use cast order for `"cast"` and code point order for `"*"`. Empty collections render as nothing. Never scan a substituted value again.
-- **Parsing** is one left-to-right scan. At each `{{`, the longest form in the table, with no spaces outside comments, quoted keys and options, is a macro; otherwise the first `{` is kept and scanning resumes at the next character. A comment runs from `{{//` to the next `}}`. A pick ends at the first `}}`, and its options, split at each `::` from the left, are at least two, none empty. `\{{` produces a literal `{{`, and `\\` a literal `\`.
-- **Unresolved.** A `{{` that starts no macro is left as written, and is `UNKNOWN_MACRO` when the text from it to the next `}}` holds no macro the scan finds, such as `{{unknown}}`, and isn't when no `}}` follows. In `{{{char}}` and `{{a{{char}}` the scan finds `{{char}}`, so they aren't. A macro naming an undeclared variable or a variable its owner cannot read (section 8.2) is also left as written (`UNKNOWN_MACRO`). Check declarations in the document containing the text. A declared variable outside use, or one lost when a header replaces its owner, renders as nothing. So does a missing cast key or a path below a scalar. For a missing inventory key use section 8.3.
+- **State names** are scene names (section 8.4) and the variables available to the text's owner (section 8.2). A keyed variable may include a key (section 8.3). In brackets, `char` and `player` mean the corresponding character IDs. Without a character the lookup renders as nothing. A quoted key uses the string syntax of section 10.2. Inside it `}}` and `::` are ordinary text.
+- **Rendering.** A label takes precedence. If the variable lists `values`, ignore labels outside that list, even on replay. Without a label, a `character` value, a cast key and the IDs in the scene render as names (section 11.2). Other strings and inventory keys render literally. Integers render in decimal and booleans as `true` or `false`. Join list items or map pairs with `, `, rendering a pair as `Key: value`. Use cast order for `"cast"` and code point order for `"*"`. Empty collections render as nothing. Never scan a substituted value again.
+- **Parsing.** Scan left to right. `\{{` produces a literal `{{`, and `\\` a literal `\`. A comment runs from `{{//` to the next `}}`. No spaces are allowed in macros outside comments, quoted keys and options. At a `{{` that starts no recognized form, keep the first `{` and continue at the next character. Thus `{{future}}` stays literal, but `{{future::{{player}}}}` still resolves `{{player}}`.
+- **`random`** is allowed only in entry texts where macros resolve and in opening content. Separate at least two options with `::` and end with `}}`. Options must be nonempty before substitution. Scan each option as ordinary text with macros, except that `random` cannot nest. Only `::` and `}}` outside those macros separate or close options. In `{{random::{{char}} sees rain::fog}}`, replies in one round share the option index (section 7.2) and resolve that option for each recipient. An opening draws once per occurrence when making its root.
+- **Checks.** When reached by the scan, `{{state.`, `{{characters.`, `{{worlds.`, `{{own.`, `{{scene.`, `{{random::` and `{{//` must start valid macros (`INVALID_MACRO`). Check all options. A referenced variable must be declared in the same document and in scope for the text (section 8.2).
+- **Missing values.** A declared variable outside use, or one lost when a header replaces its owner, renders as nothing. So does a missing cast key or a path below a scalar. For a missing inventory key use section 8.3.
+- **Size.** Substitutions in one text may contribute at most 20,000 Unicode code points. Count a selected option once in full, after substitution. Literal text outside macros and escapes cost nothing. In order from the left, omit a substitution that would exceed the remaining budget and continue with the next one. In an opening, fail the write instead, without drawing again.
 - **Which state.** Resolve an opening at its root, after starting choices (section 11.1). Elsewhere use the evaluation point (section 10.1).
-- **Where.** Macros resolve in descriptions, summaries, dialogue examples, premises, briefings, cast notes, entry texts, variable descriptions and openings' `content`, including image `alt`. This includes a session header's characters and worlds. Every other string is literal, including the header's `note` and all message text, even a saved opening or an entry added by a message.
+- **Where.** Macros resolve in every `description`, in summaries, dialogue examples, premises, briefings, cast notes and entry texts, and in the `text` and `alt` of opening parts. This includes a session header's characters and worlds. Every other string is literal, including the header's `note` and all message text, even a saved opening or an entry added by a message.
 - **Escaping.** When copying a player's or model's words into text where macros resolve, a writer MUST preserve those words literally after resolution.
 
 ---
 
 ## 10. Conditions
 
-Conditions (`when`) use the Common Expression Language (CEL): small, sandboxed and non-Turing-complete.
+An entry's `when` is a boolean expression.
 
 ### 10.1 Environment
 
@@ -486,13 +499,13 @@ The **evaluation point** is the parent of the message being written, or the star
 | `elapsed` | Whole seconds, rounded down, from the last message with content before the latest turn to the first player message with content in that turn. Absent for a negative interval |
 | `hour`, `weekday` | The local hour (0–23) and ISO weekday (1–7) of the latest player message with content, at its recorded offset |
 | `opening` | The path's opening ID, or `""` |
-| `scenario` | The scenario being played |
+| `scenario` | The ID of the scenario being played |
 | `char` | In a character's entry, that character's ID. Elsewhere, the ID of the character the message is written for, or `""` for the narrator (section 6.2) |
 | `player` | The ID of the player's character `{{player}}` means, or `""` |
 | `self` | The owner of the expression: a character, world or scenario ID, or `session` |
 | `hit(keyword)` | Whether `keyword` matches the entry's scanned text, as keywords do (section 7.2) |
 
-Time values are absent if any message or timestamp they need is missing.
+Time values are absent if any message or timestamp they need is missing. Use all fractional digits before rounding elapsed seconds down.
 
 ```text
 state.bell >= 10 && scene.location == 'vault'
@@ -502,17 +515,28 @@ char in scene.present && own.nerve >= 2
 state.trust[char] >= 80 && hour < 6
 ```
 
-### 10.2 Rules
+### 10.2 Expressions
 
-- Type-check each expression in its owner's scope (section 8.2). A scenario can name any variable it declares and any variable of a story character or world, even outside use. A character or world can read only its own variables. All have access to the scene.
-- Entries added by messages use scenario scope, including the session's characters and worlds. Check the session independently. For a variable whose declaration depends on the story, defer checks that need its type until evaluation (section 11.6).
-- Conditions have type `bool`.
-- Evaluation follows the CEL language definition, including its errors, such as integer overflow and division by zero. A runtime error makes a condition false; `&&` and `||` absorb an error when their other operand decides the result.
-- `state`, `characters`, `worlds`, their owner namespaces, `own` and `scene` are only selected from, as in `state.bell`: never indexed by computed strings or used as values. Keyed variables are maps (section 8.3); selecting `char` or `player` from one, as in `state.trust.char`, is a `CEL_ERROR`, since `state.trust[char]` is meant.
-- Expressions use only `bool`, `int`, `string`, list and map values, list literals hold values of one type, and map literals keys of one type and values of one type. `double`, `bytes`, `uint` and `null` literals and type names used as values are a `CEL_ERROR`.
-- Expressions may use CEL's operators, `?:` included. The only functions and macros are `size`, `has`, `contains`, `startsWith`, `endsWith` and `hit()`, which takes a string literal keyword.
-- Reading an absent value, such as a variable outside use, an absent cast key or an unavailable time, is a runtime error. A missing key in a `"*"` map instead reads as the type's default. `has()` and `in` test actual membership, so a missing key differs from an explicit zero. `has()` of an absent selection is false.
-- An expression that breaks any of these rules is a `CEL_ERROR`, and so is a `hit()` keyword that is a regex but isn't valid (section 14).
+```text
+expr    = and { "||" and }
+and     = test { "&&" test }
+test    = value [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" ) value ]
+value   = unary [ "%" integer ]
+unary   = "!" unary | "(" expr ")" | literal | list
+        | "size" "(" name ")" | "hit" "(" string ")" | name
+list    = "[" [ literal { "," literal } ] "]"
+literal = [ "-" ] integer | string | "true" | "false"
+name    = id { "." id } [ "[" ( "char" | "player" | string ) "]" ]
+```
+
+- **Tokens.** Read each token in full. An `id` is an author ID (section 2.3). An `integer` is one or more decimal digits `0`–`9` with a value at most 2^53 − 1. Spaces, tabs and line breaks (section 2.5) may separate tokens.
+- **Strings** use single or double quotes on a single line. Escape the enclosing quote and backslash with a backslash. The only other escape allowed is for the other quote.
+- **Names** come from section 10.1. Use the owner's scope (section 8.2) and select keys as in section 8.3. Scenarios can name variables of any story character or world, even outside use.
+- **Session entries** use scenario scope, including session characters and worlds. Check the session independently. For variables of the scenario or of characters or worlds absent from the header, defer checks that need the story until evaluation (section 11.6).
+- **Types.** Parentheses can group any value. A condition and the operands of `!`, `&&` and `||` must be booleans. `==` and `!=` compare two booleans, two integers or two strings. Strings compare by code point without folding. `<`, `<=`, `>` and `>=` compare integers. `%` gives the remainder of an integer divided by a positive integer literal, with the quotient truncated toward zero. Thus `-7 % 3` is `-1`.
+- **Collections.** A list literal contains literals of one type. `in` tests a scalar against a list of its type or a string against a map's keys. An empty list literal accepts any scalar type and contains nothing. `size` counts list items or map keys.
+- **Checks.** A syntax, nesting (section 14), name or type error is a `CONDITION_ERROR`, even in an operand that cannot affect the result.
+- **Evaluation.** Reading an absent value is a runtime error. This includes an unavailable time, a variable outside use, a missing cast key or a computed key with no character. A missing key of a `"*"` map instead reads as the type's default (section 8.3). An error propagates through the expression except that `&&` with a false operand is false and `||` with a true operand is true, in either order. An error left at the end makes the condition false.
 
 ---
 
@@ -561,7 +585,7 @@ interface Message {
 
 type Part =                        // speaker: a character ID, or "narrator"; default the message's char
   | { type?: "text"; text: string; speaker?: string; knownBy?: string[] | "everyone"; ext?: Ext }
-  | { type: "image"; src: string; alt?: string; speaker?: string; knownBy?: string[] | "everyone"; ext?: Ext };
+  | { type: "image" | "audio" | "video"; src: string; alt?: string; speaker?: string; knownBy?: string[] | "everyone"; ext?: Ext };
 ```
 
 A `StoryRef` contains at least one field. The header's `note` gives direction such as limits or style on every branch. It is outside character knowledge.
@@ -570,7 +594,7 @@ A `StoryRef` contains at least one field. The header's `note` gives direction su
 
 - Every `parent` names a message on an earlier line. A message has at least one of `content`, `set`, `entries` and `drop`.
 - **Roots.** A root records the whole scene (section 8.4) and the values explicitly set at the start, including keys not yet in use. Apply the opening's `set` to the starting state (section 8.6), followed by player choices for variables whose `by` includes `player` and finally any changes made by the message itself. Record only the final value of each written key. Untouched variable defaults need no record.
-- **Openings.** An opening makes a system root with its `opening` ID and no `char`. If the opening sets `scene.present`, omit seats and reserved roles not filled by the initial players, then append missing players in player order except for `spoiler` members. Omit parts spoken by vacant seats or unclaimed roles. Resolve the remaining text and image descriptions once against the final root state. Preserve the other fields. Keep empty `text`, omit empty `alt` and omit `content` when no parts remain. A writer MUST fail if the result exceeds a limit, without saving a partial message.
+- **Openings.** An opening makes a system root with its `opening` ID and no `char`. If the opening sets `scene.present`, omit seats and reserved roles not filled by the initial players, then append missing players in player order except for `spoiler` members. Omit parts spoken by vacant seats or unclaimed roles. Resolve the remaining text and media descriptions once against the final root state. Preserve the other fields. Keep empty `text`, omit empty `alt` and omit `content` when no parts remain. A writer MUST fail if the result exceeds a limit, without saving a partial message.
 - **Speakers.** A part uses its own `speaker` if present, otherwise the message's `char`. An explicit `narrator` or the absence of both means narration.
 - **Rounds** count player turns on a path. The first player message with content starts round 1. Each subsequent player message with content starts a new round if a model message with content intervened. System messages and messages without content never divide turns. Before the first turn the round is 0. A message counts its own turn. A condition for a reply sees the parent's round.
 
@@ -616,26 +640,44 @@ A session stands on its own. Its optional `story` records the story's ID, name a
 | Form | Extension | Contents |
 | --- | --- | --- |
 | Story file | `.troupe.json` | One story |
-| Package | `.troupe` | A ZIP archive with `story.json`, the files it references, and optionally sessions and other files (section 12.3) |
-| Session file | `.troupe-session.jsonl` | One session outside a package |
+| Story package | `.troupe` | A ZIP with `story.json` and no `session.jsonl` |
+| Session file | `.troupe-session.jsonl` | One session |
+| Session package | `.troupe-session` | A ZIP with `session.jsonl` and optionally its `story.json` |
+
+The documents at the root determine the package's form regardless of its extension. A ZIP with both documents is a session package.
 
 ### 12.2 Files
 
-A story's `cover`, a character's `avatar`, a location's `image` and an image part's `src` each name a PNG, JPEG, WebP, AVIF or GIF image. The value is either a path from the package root (packages only) or a base64 `data:` URI with the lowercase media type `image/png`, `image/jpeg`, `image/webp`, `image/avif` or `image/gif`. Readers don't check the image's contents.
+Image sources appear in a story's `cover`, a character's `avatar` and `images[].src`, and a location's `image`. A media part's `src` matches its `type`. Its optional `alt` describes the content.
+
+A source is a `data:<media type>;base64,<payload>` URI or, in a package only, a path from its root (section 12.3). Media types are lowercase. Audio and video paths end in the corresponding extension, ignoring ASCII case.
+
+| Kind | Formats | Media types | Path extensions |
+| --- | --- | --- | --- |
+| Image | PNG, JPEG, WebP, AVIF, GIF | `image/png`, `image/jpeg`, `image/webp`, `image/avif`, `image/gif` | Unrestricted |
+| Audio | MP3, M4A, Ogg, WAV | `audio/mpeg`, `audio/mp4`, `audio/ogg`, `audio/wav` | `.mp3`, `.m4a`, `.ogg`, `.wav` |
+| Video | MP4, WebM | `video/mp4`, `video/webm` | `.mp4`, `.webm` |
+
+Readers check the declaration only. On a rewrite, writers MUST preserve the bytes of media they keep, even if they cannot play them.
 
 ### 12.3 Packages
 
-- `story.json` is at the root. Sessions are stored under `sessions/` with the `.troupe-session.jsonl` extension and are played from `story.json`. When both a session's `story.id` and the packaged story's `id` are present, they MUST agree. Every path the story or sessions reference is a file of the package. A package may also hold files nothing in this document references, such as files an extension uses (section 13), and a writer that rewrites a package keeps them, other than those of extensions it implements.
-- Every file of the package anywhere under `sessions/`, subfolders included, with that extension is a session of the package. The package's files have paths matching `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`, with segments of at most 255 bytes. Every other entry, such as a directory (a name ending in `/`) or a file an archiver adds, isn't part of the package.
-- No ZIP entry has an absolute path, a `..` segment or a backslash, is a symbolic link, is encrypted, uses a compression method other than store and deflate, or has data that doesn't decompress to its recorded size and CRC-32. Compared ASCII case-insensitively, no two entry names are equal, and none followed by `/` starts another, so `a` can't be beside `A`, `A/` or `A/b`.
+- Read only the entries listed in the central directory found from the last end of central directory record. Each local header MUST give the same name bytes as its directory entry. Neither may have a Unicode Path extra field (0x7075).
+- No entry has an absolute path, a `..` segment or a backslash, is a symbolic link, is encrypted, uses a compression method other than store or deflate, or has data that doesn't decompress to its recorded size and CRC-32. Ignoring ASCII case, names are unique and no file has the name of a directory, even an implicit one. Thus `a` can't be beside `A`, `A/` or `A/b`.
+- Package files are the entries whose names match `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$` in at most 255 bytes. Directory entries (names ending in `/`) and other entries outside this grammar still obey the ZIP rules above.
+- Look up documents and media by exact name. Every media path must name a file in the package.
+- A session uses the packaged story when present, even if the header omits `story`. When both a session's `story.id` and the packaged story's `id` are present, they MUST agree.
+- Readers ignore unreferenced files other than the root documents. On a rewrite, writers MUST keep those files under the same names with the same bytes, except for files of extensions they implement.
 
 ---
 
 ## 13. Extensions and versioning
 
-- **Extensions.** Where an interface defines `ext`, it MAY hold extension data keyed by a name matching `^[a-z0-9][a-z0-9.-]{0,63}$`, such as `org.example.voices`. A reversed domain prefix helps avoid collisions. The `troupe.` prefix is reserved for this specification. Writers MUST NOT add fields anywhere else. When they rewrite a file, they MUST leave unchanged, as a JSON value, each `ext` member of every object they keep, other than members of extensions they implement.
-- **Unknown fields.** A property is unknown when its object's interface doesn't define it; for a part, the interface its `type` selects; a part of an unknown `type` is only `SCHEMA`. An unknown property carries no meaning, and is an `UNKNOWN_FIELD`; `SCHEMA` is judged with unknown properties removed.
-- **Versions** are `major.minor`, two integers without leading zeros, compared as integers, so `0.10` is newer than `0.9`. From 1.0, minor versions only add what files of an older minor can do without; before 1.0, any minor version may break. A file of a version other than this document's is `UNSUPPORTED_VERSION`, except that from 1.0 a file of an older minor version of the same major is checked as one of this version.
+- **Extensions.** An `ext` member names an extension, for example `org.example.voices`. Names match `^[a-z0-9][a-z0-9.-]{0,63}$`. A reversed domain prefix helps avoid collisions. The prefix `troupe.` is reserved. Writers add their own data only in `ext`.
+- **Versions** are `major.minor`, two integers without leading zeros. Compare each as an integer, so `0.10` follows `0.9`. Before 1.0, readers accept only their own version. From 1.0, readers accept their own and earlier minors of the same major, try newer minors as below and reject other majors.
+- **Unknown fields** fail the schema except in a newer minor of the same major. For that minor, ignore properties absent from the reader's definition of the object and check everything else as for the reader's version. Map keys are data. A field defined on any part is known on all parts. A text part with `src` and a part of unknown type both fail. If any check fails, reject the document as unsupported or invalid (section 15.3).
+- **Saving.** Write the writer's version or the document's, whichever is higher. On each object kept, preserve as JSON values all unknown fields and every `ext` member the writer doesn't implement. This preserves the data even across a rename but cannot update references inside it.
+- **From 1.0**, a minor revision MUST preserve the meaning of earlier files. New fields MUST be safe to ignore. A feature that requires a new interpretation, such as a different audience or state rule, MUST use a form older readers reject. A new macro must be safe to read as literal text under the earlier scanner (section 9), including any substitutions that scanner recognizes inside it.
 
 ---
 
@@ -643,31 +685,30 @@ A story's `cover`, a character's `avatar`, a location's `image` and an image par
 
 Anyone with a file can read all of it, including spoilers, the session note and every branch. External links in Markdown are for people. Readers MUST NOT fetch external resources to read a story or session, including resources referenced in Markdown or raw HTML.
 
-- **Regexes.** A regex keyword is valid when its flags are distinct, from `i` (ignore case), `m` (`^` and `$` also match at line breaks) and `s` (`.` also matches line breaks), and its pattern is built only from:
-  - characters, including `\t`, `\n`, `\r`, `\f` and `\v`, with a `\` before any of ``^$\.*+?()[]{}|/`` that stands for itself; in a class, only `\`, `[`, `]` and a `-` that isn't first or last need it, though the others and `-` may have it;
-  - `.`, `^`, `$`, `\b`, `\B`, `|`, groups `(…)` and `(?:…)`;
-  - classes `[…]` and `[^…]` of at least one character, class escape or range `x-y`, with `x` not after `y`; a `^` first in a class makes it `[^…]`;
-  - the class escapes `\d`, `\D`, `\w`, `\W`, `\s`, `\S`, and `\p{…}` and `\P{…}` with the abbreviation of a Unicode general category other than `Cn` and `LC`, such as `L` or `Lu`;
-  - after a character, `.`, class, class escape or group, a quantifier `*`, `+`, `?`, `{n}`, `{n,}` or `{n,m}`, with n ≤ m and no `{0}` or `{0,0}`, optionally followed by `?`.
+Count encoded bytes for files and Unicode code points after JSON unescaping for strings. A session's size includes line endings. A line's size excludes its ending.
 
-  The pattern means what it means in ECMAScript with the `u` flag. It nests groups at most 100 deep, and written out in full, with each counted repetition replaced by its copies (`x{2,3}` as `xxx`, `x{2,}` as `xxx*`), it is at most 1000 bytes, so `(a{10}){200}` is too long.
-- **Limits.** Files stay within these limits:
-
-| Item | Size limit |
+| Input | Limit |
 | --- | --- |
-| Story JSON | 32 MiB |
-| A session / its messages | 256 MiB / 100,000 |
-| ZIP entries in a package / unpacked size | 10,000 / 512 MiB |
-| JSON nesting depth, counting objects and arrays, the outermost as 1 | 64 |
-| Entries / variables in a story, all owners, and separately in the characters and worlds a session adds | 10,000 / 1,000 |
-| A text value: a part's `text`, an entry's `text` or a description, in UTF-8 | 1 MiB |
-| Session entry IDs on a path | 10,000 |
-| One CEL expression | 4 KiB |
-| Members of a scenario's `cast`, and separately the characters a session adds | 256 |
-| A string in a state value, including a set member or inventory key, in UTF-8 | 4 KiB |
-| Members of a set value or keys of a `"*"` map | 256 |
+| Story or one session line | 32 MiB |
+| Session | 256 MiB |
+| ZIP entries / packed bytes / total unpacked bytes | 10,000 / 544 MiB / 512 MiB |
+| JSON nesting, counting objects and arrays from 1 at the outside | 64 |
 
-The last two are **value limits**: a value past them is invalid (section 8.5).
+The following limits apply to defined fields, including defaults and recorded values. They exclude extension data and unknown fields. A tighter bound in a schema still applies.
+
+| Item | Limit |
+| --- | --- |
+| Text where macros resolve (section 9), `about`, `note` or a session entry's text | 100,000 characters |
+| `text` or `alt` of a saved message part | 200,000 characters |
+| Condition, string in a state value (including a set member) or inventory key | 4,000 characters |
+| Other strings, including label keys, except media sources (section 12.2) | 1,000 characters |
+| Scenarios in a story or openings in a scenario | 100 |
+| Characters or worlds per document, members per set or keys per inventory | 256 |
+| Entries / variables / locations in a story or session header, across all owners | 10,000 / 1,000 / 1,000 |
+| Entries added by messages in a session, counting replacements and all branches | 100,000 |
+| Items per other list | 1,000 |
+
+Grouping parentheses and `!` in a condition nest at most 32 deep in total (section 10.2).
 
 ---
 
@@ -675,37 +716,38 @@ The last two are **value limits**: a value past them is invalid (section 8.5).
 
 ### 15.1 Requirements
 
-A **conforming file** passes every check of section 15.3. A conforming **writer** writes only conforming files, and follows every rule this document gives writers.
+A **conforming file** passes every check of section 15.3 for its version. A **conforming writer** follows the writing rules and saves only files that pass its checks under sections 13 and 15.3.
 
 ### 15.2 Readers
 
-A conforming **reader** reads at one of two levels:
-
-- A **story reader** accepts every conforming story file and package of its version and gives their fields the meaning this document defines. It MAY leave a package's sessions unread.
-- A **session reader** is a story reader that also accepts every conforming session of its version, in a package or as a session file, and gives its fields their meaning.
-
-From 1.0, a reader also accepts the conforming files of older minor versions (section 13), at its level.
+- A **story reader** accepts every story file and story package that passes the checks for that reader (sections 13 and 15.3) and gives the fields it knows their defined meaning. It MUST distinguish a session package from a story package even if both contain a story.
+- A **session reader** also accepts session files and session packages on the same terms.
 
 ### 15.3 Checks
 
-Each check has a code, for validators to report it with. Check a story and a session independently. A session can refer to objects absent from the story (section 11.6). Every check runs on the document as written, so one value can fail several. Each story, and each session's header line, is read first: one that isn't I-JSON within the JSON nesting depth, or whose story or session is over its size in bytes (section 14), is `UNREADABLE` alone. One whose `troupe` is then a version section 13 doesn't accept is `UNSUPPORTED_VERSION`, and nothing else in it is judged: not its `kind`, its other limits or the paths it references, nor a session's later lines. A package is judged by its ZIP limits and section 12.3 as well, and each of its documents as above; an entry that breaks section 12.3, such as a symbolic link or either of two entries named `a` and `A` or `A/b`, is no document. An input that is `UNREADABLE` or `UNSUPPORTED_VERSION`, a whole file or package, is reported with those codes only.
+For a package, check the archive first, then each recognized document independently. A session may refer to objects absent from the story (section 11.6). Check agreement of story IDs when both documents in a package pass.
+
+Read the story or session header as I-JSON within the input limits of section 14. Count the entire file for its byte limit. Reject an unsupported version before checking the kind, fields or later lines. A missing or malformed version fails the schema. For a newer minor being tried under section 13, report any failure after identifying the version as `UNSUPPORTED_OR_INVALID`.
+
+Report each independent failure with its code and location. A single mistake needs only one diagnosis, such as the invalid ID itself when it also fails to resolve. For unreadable input or a version failure, report only that code for the affected document.
 
 | Code | Check |
 | --- | --- |
-| `UNREADABLE` | The input is I-JSON (section 2.2), or session lines of I-JSON (section 11), a Troupe document with the `kind` its form holds (section 12.1), within the limits table of section 14 other than the value limits, with package paths only in a package (section 12.2), and a package follows section 12.3 |
-| `UNSUPPORTED_VERSION` | `troupe`, when present, is a version section 13 accepts; a missing `troupe`, or one that isn't `major.minor`, is only `SCHEMA` |
-| `SCHEMA` | The document validates against its schema, with `format` asserted, apart from unknown properties (section 13) |
-| `UNKNOWN_FIELD` | Every property is one this document defines (section 13) |
-| `DUPLICATE_ID` | IDs are unique as section 2.3 requires |
-| `UNKNOWN_CHARACTER` | In a story, `character` in the cast names a story character. Character references in `knownBy`, speakers, examples, `scene.present`, `initialFor` keys and `character` values name story characters or seats in any scenario's cast, default casts included. This excludes `narrator` in audiences and parts, `char` and `player` in examples and the empty character value |
-| `UNKNOWN_WORLD` | `scenario.worlds` names story worlds |
-| `UNKNOWN_LOCATION` | In a story, nonempty opening locations and location parents name story locations. Locations have no parent cycles within the story or within a session header |
-| `UNKNOWN_STATE_KEY` | An opening's state keys are valid (section 8.5) |
-| `INVALID_VALUE` | Variable bounds, initial values, per-character overrides and opening values for valid state keys satisfy sections 8.1 and 8.5. Recorded values meet section 14's value limits. Report unknown location or character values only under their own codes |
-| `UNKNOWN_MESSAGE` | `parent` names a message on an earlier line, and the header's `head` names a message |
-| `CEL_ERROR` | Every expression parses, type-checks and follows section 10.2 |
-| `REGEX_ERROR` | Every regex keyword in `keywords` is valid (section 14) |
-| `UNKNOWN_MACRO` | In text where macros resolve, macros are valid and name declared variables (section 9) |
+| `UNREADABLE` | The input is I-JSON or a session of I-JSON lines, has the expected `kind`, meets the input limits and follows the package rules, including use of paths only inside a package (sections 2.2, 11, 12.1, 12.3 and 14) |
+| `UNSUPPORTED_VERSION` | The version is one the reader accepts or tries (section 13) |
+| `UNSUPPORTED_OR_INVALID` | A newer minor passes the reader's checks after ignoring unknown fields |
+| `SCHEMA` | The document validates against its schemas, including media declarations, with `format` asserted and meets the field and collection limits of section 14, including totals across objects |
+| `DUPLICATE_ID` | IDs are unique (section 2.3) |
+| `UNKNOWN_REFERENCE` | References resolve as specified below |
+| `INVALID_VALUE` | Bounds and authored values satisfy sections 8.1 and 8.5 |
+| `CONDITION_ERROR` | Each condition parses, type-checks and meets the nesting limit (sections 10.2 and 14) |
+| `INVALID_MACRO` | Reserved macro forms in resolving text follow section 9 |
+
+The following rules govern references.
+
+- In a story, a cast's `character` names a story character and `worlds` names story worlds. Character IDs in audiences, speakers, examples, `scene.present`, `initialFor` and character values name story characters or seats in any cast, default casts included. The special speakers and audiences of sections 4, 7.4 and 11 and the empty character value need no definition.
+- An opening's state keys follow section 8.5. A nonempty opening location and each story location's parent name story locations. Locations have no parent cycle within a story or within a session header.
+- In a session, `parent` names an earlier message and `head` names a message.
 
 ---
 
@@ -762,7 +804,7 @@ A starship engineer with lore, a style rule, a secret and three openings. The th
 
 ### B.2 A story: The Lantern Heist
 
-Two thieves hired by the player to steal a duke's storm lantern before the twelfth bell. Shown as `story.json` inside a package, so file names are package paths; the session after it is `sessions/heist.troupe-session.jsonl` in the same package.
+Two thieves hired by the player to steal a duke's storm lantern before the twelfth bell. The session package holds this `story.json`, its pictures and the `session.jsonl` in Appendix B.3.
 
 ```json
 {
@@ -825,7 +867,8 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
         { "id": "deal", "text": "The Duke paid Kai to lead the crew into a trap at the vault door. He is starting to regret it." },
         { "id": "rattled", "when": "own.nerve >= 2", "text": "{{char}} is rattled: he jokes too fast and keeps looking for exits." }
       ],
-      "avatar": "kai.webp"
+      "avatar": "kai.webp",
+      "images": [{ "src": "kai-guard.webp", "tags": ["nervous", "guard uniform"] }]
     }
   ],
 
@@ -879,7 +922,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
         { "id": "clock", "text": "The last bell to ring was the {{state.bell}}th. The plan: {{state.approach}}." },
         { "id": "late", "position": "system", "when": "state.bell >= 10", "text": "Time is short. Every exchange should cost the crew something." },
         { "id": "twelfth", "position": "system", "when": "state.bell >= 12", "text": "The twelfth bell has rung and the harbor gates are shut. Bring the story to its end." },
-        { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below the rooftops, close enough to hear." },
+        { "id": "patrol", "when": "scene.location == 'rooftops'", "chance": 30, "text": "A guard patrol passes below, {{random::laughing::calling for {{player}}}}." },
         { "id": "key_known", "when": "characters.elena.key_revealed", "text": "Elena has the surveyor's master key to the vault." },
         { "id": "betrayed", "knownBy": ["elena"], "when": "characters.kai.confessed", "text": "Elena knows Kai meant to lead the crew into the Duke's trap. She is furious with him." },
         { "id": "confess", "knownBy": ["kai"], "depth": 2, "when": "state.trust.kai >= 80", "text": "Kai trusts {{player}} enough to confess the Duke's deal to the crew if asked directly." }
@@ -928,7 +971,7 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 | --- | --- | --- |
 | Content and state; no rules engine | Events, triggers, computed and derived values, dice | Sessions record every change, so reading one never runs rules. When state changes is the app's, and models update state from its description. |
 | One `Entry` for lore, instructions, secrets, goals, notes and memories | A type for each | One shape, one thing to learn. |
-| Always on by default, with keywords or retrieval to narrow activation; `hit()` in conditions; `/…/` keywords | Flags, logic modes, match modes | Fewer fields, any boolean logic, simple matching rules. |
+| Keywords with edge stars and `hit()` | Regular expressions and match modes | Readers agree on word boundaries and need no shared regex dialect. |
 | An entry's `keywords` | `keys`, `triggers` | `key` already names state keys and keyed variables' keys, and SillyTavern's Triggers choose generation types. |
 | Owner-scoped variables, `own` | One shared namespace | Characters and worlds stay self-contained when combined. |
 | `player` and `{{player}}` for the player's character being answered | `user`, SillyTavern's name | It is a character, not an app's user. |
@@ -948,21 +991,22 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 | Character entries private by default | Shared by default | An author can share a fact later. An accidental disclosure cannot be taken back. |
 | Literal messages, including the opening | Expanding a saved opening again | Replaying a message preserves what was said, even if names or defaults change. |
 | Count player turns | Count individual messages | A conversation advances at the same pace when several players answer together. |
+| Draw once per round | Draw for each reply | Characters responding to the same event can agree on what happened. |
 | Timestamps keep their offset | UTC only, or a time zone name | `hour` and `weekday` read the writer's local time without a time zone database. |
 | An absent `rating` or `warnings` says nothing; `warnings: []` says no warning applies | Absent meaning `general` or no warnings; `"None"` as a warning | A missing label can't vouch for a story, and apps can't read "none" reliably from free text. |
 | Copies credited in `about` | Live cross-story references, structured provenance | People write attribution as they like. |
 | Story identity across revisions | Content hashes or version pins | A session stays associated with the story as the author revises it. |
 | No authorship, model, reasoning or tool fields | Message `author` and `model`, provider transcripts | No rule reads them; apps keep such data in `ext`. |
-| Images travel with the file | Remote images | A story keeps its pictures even if a host changes or removes them. |
+| Media travel with the file | Remote assets | Stories and sessions keep their media even if a host changes or removes them. |
 | No image-embedded form | Stories hidden in PNG chunks for image hosts | Hosts strip the chunks, and a package or story file already carries a story with its images. |
 | No executable code | Scripts in cards | Scripts in shared cards can steal API keys. |
 | No text transforms | Regex scripts that rewrite text | Most build HTML, fix one model's quirks, or display stats that state now covers. |
-| No sprites, audio, voices or UI grouping in the core | Media and presentation fields | They belong to apps; the core keeps only what authors say about their story. |
 | Sessions as an exchange snapshot | Prescribing storage, or an append-only log of edits | Apps keep their own databases; sessions still move intact between session readers. |
+| Separate story and session packages | Sessions inside a story package | Publishing a story need never include a session. Root documents identify the package even after a rename. |
 | Writers leave out empty optional fields | Allowing `""` and `[]` anywhere | Two writers of the same story produce the same fields. |
-| Limits on files, on CEL and on values | Only a file size cap, or each app's own | Every conforming file is bounded in size and in the work it asks for. |
-| From 1.0, a file of an older minor version checked as one of this version | `UNSUPPORTED_VERSION` for every other version | A minor version only adds, so an older file means the same under the newer rules, and one validator covers its whole major version. |
-| Regex keywords written `/pattern/flags`, in forms ECMAScript and RE2 share | RE2 syntax, or whatever an engine accepts | Most SillyTavern regex keys work as written, every app can compile them and match them in linear time, and a keyword is valid or `REGEX_ERROR` alike everywhere. |
+| Limits on input and expansion | A file size cap alone | A short text can repeat a large inventory thousands of times. |
+| Ignore unfamiliar fields only in newer minors | Accept them everywhere | A misspelled audience can disclose a secret. A newer file can still travel through an older editor without losing fields. |
+| A small expression grammar | A general language with exceptions | Readers need only the operators that test story state, with explicit rules for missing values. |
 
 ---
 
@@ -972,5 +1016,5 @@ Two thieves hired by the player to steal a duke's storm lantern before the twelf
 - [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259), [RFC 7493](https://www.rfc-editor.org/rfc/rfc7493): JSON and I-JSON; [JSON Lines](https://jsonlines.org/)
 - [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339): timestamps; [BCP 47](https://www.rfc-editor.org/info/bcp47)
 - [JSON Schema 2020-12](https://json-schema.org/draft/2020-12); [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/)
-- [CEL](https://github.com/google/cel-spec/blob/master/doc/langdef.md); [ECMAScript regular expressions](https://tc39.es/ecma262/#sec-regexp-regular-expression-objects); [RE2 syntax](https://github.com/google/re2/wiki/Syntax)
+- [Unicode](https://www.unicode.org/versions/latest/), including its [case folding data](https://www.unicode.org/Public/UCD/latest/ucd/CaseFolding.txt)
 - [PKWARE APPNOTE](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
