@@ -729,7 +729,11 @@ For a package, check the archive first, then each recognized document independen
 
 Read the story or session header as I-JSON within the input limits of section 14. Count the entire file for its byte limit. Reject an unsupported version before checking the kind, fields or later lines. A missing or malformed version fails the schema. For a newer minor being tried under section 13, report any failure after identifying the version as `UNSUPPORTED_OR_INVALID`.
 
-Report each independent failure with its code and location. A single mistake needs only one diagnosis, such as the invalid ID itself when it also fails to resolve. For unreadable input or a version failure, report only that code for the affected document.
+A reporting limit MUST NOT cut short the checks for `UNREADABLE`, `UNSUPPORTED_VERSION` or `UNSUPPORTED_OR_INVALID`. If one applies anywhere in a document, that code and its location are the complete report for that document.
+
+Otherwise, report each independent failure with its code and location. A single mistake needs only one diagnosis, such as the invalid ID itself when it also fails to resolve.
+
+After reporting 1,000 independent failures in one document, a reader MAY stop checking or reporting further failures in that document. It MUST then mark that report as possibly incomplete, separately from the failure codes. Such a report need not include every distinct code.
 
 | Code | Check |
 | --- | --- |
