@@ -90,7 +90,7 @@ An entry can be active only for someone who knows it (chapter 5).
 - **With `when`**, a condition must hold too, such as "only after the tenth bell" (chapter 6).
 - **With `retrievable`**, the entry activates when retrieved. If it also has keywords, a match activates it too.
 
-Keywords scan up to the last 20 messages with content in those rounds, skipping hidden messages. Only text the recipient knows counts, including the speaker's name. Keywords ignore case and normally match whole words. Use `vault` for the word alone, `vault*` for words like "vaulted" too, or `*vault*` for a match anywhere. Slashes are literal.
+Keywords scan up to the last 20 messages with content in those rounds, skipping hidden messages. Each text part the recipient knows counts in full, including the speaker's name. A match stays within one part. Keywords ignore case and normally match whole words. Use `vault` for the word alone, `vault*` for words like "vaulted" too, or `*vault*` for a match anywhere. Slashes are literal.
 
 Search treats `Ｋａｉ` like `Kai` and `²` like `2`. In some scripts a keyword can match inside a longer word. Both `Kai` in `Kaiは` and `本` in `日本語` match (Format 7.2).
 
@@ -238,7 +238,7 @@ The harbor bells keep time in the heist. A **variable** holds a value such as th
 - **`labels`** name the values for people.
 - **`spoiler`** marks the value and its changes as spoilers for players. Characters still know scenario variables.
 
-An opening or message sets a value by its full name. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The first message adds each player's character unless that character is marked `spoiler`. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
+An opening or message sets a value by its full name. In the full story, the crew can start in the vault with Kai offstage. That opening uses `"set": { "scene.location": "vault", "scene.present": ["elena"], "state.bell": 11 }`. The opening adds each player's character unless that character is marked `spoiler`. A recorded change to Kai's trust uses `"state.trust.kai": 60`.
 
 Write values into an entry to show them in the author's words.
 
@@ -312,7 +312,7 @@ flowchart TD
   O2["Opening: at the manor gates"]
 ```
 
-The root records the starting scene, the opening's explicit values and the players' choices in one `set`. It saves the opening exactly as it reads after the choices. Mara sees her name in place of `{{player}}`. If she types `{{player}}` herself, those braces stay in the conversation.
+The root records the scene and each explicit starting value in one `set`. It saves the opening as it reads after the players' choices and the message's own changes. Mara sees her name in place of `{{player}}`. If she types `{{player}}` herself, those braces stay in the conversation.
 
 Each later `set` gives the new values on its branch. In [Format Appendix B.3](../spec/format.md#b3-session) the seventh bell rings in one reply and Kai leaves in the other. On each branch the last value of the right type wins. If a later draft starts Kai's trust at 30, the branch where he leaves gets 30. The other keeps its recorded 50. Keep the original story with the session for an exact replay.
 

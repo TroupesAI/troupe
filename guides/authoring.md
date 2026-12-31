@@ -98,7 +98,7 @@ A long inventory can exceed the 20,000-character substitution budget. Use a spec
 
 ### Rosters and newcomers
 
-Give players seats like `{"seat": "boss"}` for characters they bring. To reserve a story character for a player, use `{"character": "kai", "player": true}`. Kai joins the cast when someone claims the role. A player can also take over an ordinary cast member.
+Give players seats like `{"seat": "boss"}` for characters they bring. To reserve a story character for a player, use `{"character": "kai", "player": true}`. Kai joins the cast when `scene.players` first lists him. If the root's final list leaves him out, the opening skips his lines (Format 11.1). A player can also take over an ordinary cast member.
 
 Someone new can join during play. Put their character in the header, using the seat ID if they fill one. On the message where they join, update `scene.players` for who plays and `scene.present` for who is there. Until a seat is filled on that branch, a `character` variable naming the seat shows its ID unless it has a label.
 

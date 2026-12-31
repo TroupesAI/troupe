@@ -133,7 +133,7 @@ MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and
 
 ### 2.4 References
 
-- Objects refer to each other by plain ID.
+- Objects refer to each other by plain ID. Each ID in a reference must be valid for its kind (section 2.3), even when the definition may be absent (section 11.6).
 - An **entry reference** names the owner's kind, ID and entry, as in `characters/kai/deal`, `worlds/veyra/guards` or `scenarios/heist/clock`. Entries added by messages use `session/<id>`.
 - State uses dots (section 8.2), as in `state.trust.kai` and `characters.kai.nerve`.
 
@@ -339,7 +339,7 @@ interface Entry {
 ### 7.2 Activation
 
 - An entry with neither `keywords` nor `retrievable` needs no trigger. Otherwise it needs a keyword match or, for a `retrievable` entry, retrieval by the app.
-- **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text.
+- **Scanned text.** Take the current round and the preceding round on the path through the evaluation point (sections 10.1 and 11.1). Keep the last 20 messages with content that aren't hidden. Within those messages scan each text part known to the recipient (section 11.5) separately and in full. For speech use the speaker's name at that message (section 11.2), `: ` and the text. For narration use just the text.
 - **Matching.** A keyword matches a contiguous span of the scanned text after folding both. First strip one leading `*` and one trailing `*` if present. Each waives all boundary checks at its end. Thus `dragon*` matches "dragons" and `*wyrm*` matches "lindwyrms". Other stars and all slashes are literal. An empty result, including from `*` or `**`, never matches. Folding and word boundaries use the app's own Unicode version.
 - **Folding** applies only to keyword search, in this order:
   1. Remove characters with the `Variation_Selector` property. Apply NFKC without inserting U+034F.
@@ -475,7 +475,7 @@ Macros are the only substitution in text.
 - **Checks.** When reached by the scan, `{{state.`, `{{characters.`, `{{worlds.`, `{{own.`, `{{scene.`, `{{random::` and `{{//` must start valid macros (`INVALID_MACRO`). Check all options. A referenced variable must be declared in the same document and in scope for the text (section 8.2).
 - **Missing values.** A declared variable outside use, or one lost when a header replaces its owner, renders as nothing. So does a missing cast key or a path below a scalar. For a missing inventory key use section 8.3.
 - **Size.** Substitutions in one text may contribute at most 20,000 Unicode code points. Count a selected option once in full, after substitution. Literal text outside macros and escapes cost nothing. In order from the left, omit a substitution that would exceed the remaining budget and continue with the next one. In an opening, fail the write instead, without drawing again.
-- **Which state.** Resolve an opening at its root, after starting choices (section 11.1). Elsewhere use the evaluation point (section 10.1).
+- **Which state.** Resolve an opening against the final root state (section 11.1). Elsewhere use the evaluation point (section 10.1).
 - **Where.** Macros resolve in every `description`, in summaries, dialogue examples, premises, briefings, cast notes and entry texts, and in the `text` and `alt` of opening parts. This includes a session header's characters and worlds. Every other string is literal, including the header's `note` and all message text, even a saved opening or an entry added by a message.
 - **Escaping.** When copying a player's or model's words into text where macros resolve, a writer MUST preserve those words literally after resolution.
 
@@ -532,7 +532,7 @@ name    = id { "." id } [ "[" ( "char" | "player" | string ) "]" ]
 - **Tokens.** Read each token in full. An `id` is an author ID (section 2.3). An `integer` is one or more decimal digits `0`–`9` with a value at most 2^53 − 1. Spaces, tabs and line breaks (section 2.5) may separate tokens.
 - **Strings** use single or double quotes on a single line. Escape the enclosing quote and backslash with a backslash. The only other escape allowed is for the other quote.
 - **Names** come from section 10.1. Use the owner's scope (section 8.2) and select keys as in section 8.3. Scenarios can name variables of any story character or world, even outside use.
-- **Session entries** use scenario scope, including session characters and worlds. Check the session independently. For variables of the scenario or of characters or worlds absent from the header, defer checks that need the story until evaluation (section 11.6).
+- **Session entries** use scenario scope, including session characters and worlds. Check the session independently, including the IDs of owners and variables (section 2.4). For variables of the scenario or of characters or worlds absent from the header, defer checks that need the story until evaluation (section 11.6).
 - **Types.** Parentheses can group any value. A condition and the operands of `!`, `&&` and `||` must be booleans. `==` and `!=` compare two booleans, two integers or two strings. Strings compare by code point without folding. `<`, `<=`, `>` and `>=` compare integers. `%` gives the remainder of an integer divided by a positive integer literal, with the quotient truncated toward zero. Thus `-7 % 3` is `-1`.
 - **Collections.** A list literal contains literals of one type. `in` tests a scalar against a list of its type or a string against a map's keys. An empty list literal accepts any scalar type and contains nothing. `size` counts list items or map keys.
 - **Checks.** A syntax, nesting (section 14), name or type error is a `CONDITION_ERROR`, even in an operand that cannot affect the result.
@@ -593,15 +593,15 @@ A `StoryRef` contains at least one field. The header's `note` gives direction su
 ### 11.1 Messages
 
 - Every `parent` names a message on an earlier line. A message has at least one of `content`, `set`, `entries` and `drop`.
-- **Roots.** A root records the whole scene (section 8.4) and the values explicitly set at the start, including keys not yet in use. Apply the opening's `set` to the starting state (section 8.6), followed by player choices for variables whose `by` includes `player` and finally any changes made by the message itself. Record only the final value of each written key. Untouched variable defaults need no record.
-- **Openings.** An opening makes a system root with its `opening` ID and no `char`. If the opening sets `scene.present`, omit seats and reserved roles not filled by the initial players, then append missing players in player order except for `spoiler` members. Omit parts spoken by vacant seats or unclaimed roles. Resolve the remaining text and media descriptions once against the final root state. Preserve the other fields. Keep empty `text`, omit empty `alt` and omit `content` when no parts remain. A writer MUST fail if the result exceeds a limit, without saving a partial message.
+- **Roots.** A root records the whole scene (section 8.4) and the values explicitly set at the start, including keys not yet in use. Use the root's final `scene.players` as the starting players (section 8.6), even when the message itself changes that list. Apply the opening's `set`, then player choices for variables whose `by` includes `player`, then the message's other changes. Record only the final value of each written key. Untouched variable defaults need no record.
+- **Openings.** An opening makes a system root with its `opening` ID and no `char`. If the opening sets `scene.present`, omit seats and reserved roles not filled by the starting players, then append missing players in player order except for `spoiler` members. Determine the cast from the recorded scene as on replay (section 11.2). Omit parts spoken by vacant seats or unclaimed roles. Resolve the remaining text and media descriptions once (section 9). Preserve the other fields. Keep empty `text`, omit empty `alt` and omit `content` when no parts remain. A writer MUST fail if the result exceeds a limit, without saving a partial message.
 - **Speakers.** A part uses its own `speaker` if present, otherwise the message's `char`. An explicit `narrator` or the absence of both means narration.
 - **Rounds** count player turns on a path. The first player message with content starts round 1. Each subsequent player message with content starts a new round if a model message with content intervened. System messages and messages without content never divide turns. Before the first turn the round is 0. A message counts its own turn. A condition for a reply sees the parent's round.
 
 ### 11.2 Players and cast
 
 - `scene.players` names the characters people play, in order. A player can bring a character in the header, claim a reserved role or take over an ordinary character. Playing a character and being present are independent.
-- Keep scenario order, omitting vacant seats and unclaimed roles. A header character fills the seat with its ID the first time the path puts it in `scene.players` or `scene.present`. Only `scene.players` claims a reserved role. Initial players take their places before an opening sets presence or supplies speech.
+- Keep scenario order, omitting vacant seats and unclaimed roles. A header character fills the seat with its ID the first time the path puts it in `scene.players` or `scene.present`. Only `scene.players` claims a reserved role.
 - Append characters outside the scenario cast when either list first names them, in list order, players first within a message. An ID with no character definition stays in the recorded scene but adds no cast member. Neither a part's speaker nor a message's `char` adds anyone. Once in the cast, a character stays on that path even after leaving both lists.
 - A vacant seat or unclaimed role renders as its ID. So does a header character outside the cast. A later appearance, including on another branch, cannot supply a name earlier.
 - Writers MUST use fresh IDs unless filling a seat or deliberately replacing a definition. A header character or world replaces the story definition of the same kind and ID in full. After world replacement, header locations replace story locations by ID across all remaining worlds.
@@ -733,6 +733,8 @@ A reporting limit MUST NOT cut short the checks for `UNREADABLE`, `UNSUPPORTED_V
 
 Otherwise, report each independent failure with its code and location. A single mistake needs only one diagnosis, such as the invalid ID itself when it also fails to resolve.
 
+When a member name fails its schema, report `SCHEMA` at that member. Count the whole member as one failure. A reader MAY omit diagnostics within its value. Failures in other members remain independent.
+
 After reporting 1,000 independent failures in one document, a reader MAY stop checking or reporting further failures in that document. It MUST then mark that report as possibly incomplete, separately from the failure codes. Such a report need not include every distinct code.
 
 | Code | Check |
@@ -747,7 +749,7 @@ After reporting 1,000 independent failures in one document, a reader MAY stop ch
 | `CONDITION_ERROR` | Each condition parses, type-checks and meets the nesting limit (sections 10.2 and 14) |
 | `INVALID_MACRO` | Reserved macro forms in resolving text follow section 9 |
 
-The following rules govern references.
+An invalid ID in a state key or entry reference (section 2.4) is a `SCHEMA` failure. The following rules govern which references must resolve.
 
 - In a story, a cast's `character` names a story character and `worlds` names story worlds. Character IDs in audiences, speakers, examples, `scene.present`, `initialFor` and character values name story characters or seats in any cast, default casts included. The special speakers and audiences of sections 4, 7.4 and 11 and the empty character value need no definition.
 - An opening's state keys follow section 8.5. A nonempty opening location and each story location's parent name story locations. Locations have no parent cycle within a story or within a session header.
