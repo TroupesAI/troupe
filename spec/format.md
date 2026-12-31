@@ -658,7 +658,7 @@ A source is a `data:<media type>;base64,<payload>` URI or, in a package only, a 
 | Audio | MP3, M4A, Ogg, WAV | `audio/mpeg`, `audio/mp4`, `audio/ogg`, `audio/wav` | `.mp3`, `.m4a`, `.ogg`, `.wav` |
 | Video | MP4, WebM | `video/mp4`, `video/webm` | `.mp4`, `.webm` |
 
-Readers check the declaration only. On a rewrite, writers MUST preserve the bytes of media they keep, even if they cannot play them.
+Readers check the declaration only.
 
 ### 12.3 Packages
 
@@ -667,7 +667,7 @@ Readers check the declaration only. On a rewrite, writers MUST preserve the byte
 - Package files are the entries whose names match `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$` in at most 255 bytes. Directory entries (names ending in `/`) and other entries outside this grammar still obey the ZIP rules above.
 - Look up documents and media by exact name. Every media path must name a file in the package.
 - A session uses the packaged story when present, even if the header omits `story`. When both a session's `story.id` and the packaged story's `id` are present, they MUST agree.
-- Readers ignore unreferenced files other than the root documents. On a rewrite, writers MUST keep those files under the same names with the same bytes, except for files of extensions they implement.
+- Readers ignore unreferenced files other than the root documents.
 
 ---
 
@@ -676,7 +676,7 @@ Readers check the declaration only. On a rewrite, writers MUST preserve the byte
 - **Extensions.** An `ext` member names an extension, for example `org.example.voices`. Names match `^[a-z0-9][a-z0-9.-]{0,63}$`. A reversed domain prefix helps avoid collisions. The prefix `troupe.` is reserved. Writers add their own data only in `ext`.
 - **Versions** are `major.minor`, two integers without leading zeros. Compare each as an integer, so `0.10` follows `0.9`. Before 1.0, readers accept only their own version. From 1.0, readers accept their own and earlier minors of the same major, try newer minors as below and reject other majors.
 - **Unknown fields** fail the schema except in a newer minor of the same major. For that minor, ignore properties absent from the reader's definition of the object and check everything else as for the reader's version. Map keys are data. A field defined on any part is known on all parts. A text part with `src` and a part of unknown type both fail. If any check fails, reject the document as unsupported or invalid (section 15.3).
-- **Saving.** Write the writer's version or the document's, whichever is higher. On each object kept, preserve as JSON values all unknown fields and every `ext` member the writer doesn't implement. This preserves the data even across a rename but cannot update references inside it.
+- **Saving.** Write the writer's version or the document's, whichever is higher.
 - **From 1.0**, a minor revision MUST preserve the meaning of earlier files. New fields MUST be safe to ignore. A feature that requires a new interpretation, such as a different audience or state rule, MUST use a form older readers reject. A new macro must be safe to read as literal text under the earlier scanner (section 9), including any substitutions that scanner recognizes inside it.
 
 ---
@@ -717,6 +717,11 @@ Grouping parentheses and `!` in a condition nest at most 32 deep in total (secti
 ### 15.1 Requirements
 
 A **conforming file** passes every check of section 15.3 for its version. A **conforming writer** follows the writing rules and saves only files that pass its checks under sections 13 and 15.3.
+
+When saving an existing document or package, even as a copy, a writer MUST preserve all data outside the requested changes and the `troupe` update required by section 13.
+
+- For each document, keep its JSON values (including unknown fields, `ext` and embedded media) and the order of session lines.
+- Keep every other package file under the same name with the same uncompressed bytes, even if no field names it.
 
 ### 15.2 Readers
 

@@ -34,9 +34,13 @@ Give each clip a description for readers who can't play it. To trigger lore with
 
 For a story with separate media files, put `story.json` and its media in a `.troupe` ZIP. To share a session, put `session.jsonl` and its media in a `.troupe-session` ZIP. Include the story and its media too if you want the recipient to have the same defaults (Format 11.6, 12.1).
 
-Keep a copy of a newer file before renaming IDs in an older editor. It preserves unfamiliar fields but cannot update references inside them (Format 13).
+When you change only a story's title, the editor keeps its media and extra package files byte for byte, even clips it can't play (Format 15.1).
 
-Make a fresh package for publication. An editor preserves extra files on a rewrite, and even a story package can carry private data in those files or in `ext`. Check what you're including.
+Keep a copy of a newer file before renaming IDs in an older editor. It preserves unfamiliar fields but can't update references inside them (Format 13, 15.1).
+
+An app may convert a story or session when you import it into your collection. It might strip location data from images or leave out features it doesn't support. A later export gives you the converted copy, so keep the original.
+
+Make a fresh package for publication. Check image metadata, extra files and `ext` for private data.
 
 ### Goals and arcs
 
